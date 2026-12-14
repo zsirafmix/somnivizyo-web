@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SomniVizyo – AI álomfejtés és Tarot jóslás</title>
+    <meta name="description" content="SomniVizyo: AI álomfejtés jungiánus szimbólumelemzéssel és Tarot jóslás 3 lapos, Kelta Kereszt és döntési kirakással, 6 nyelven. Napi ingyen Tarot-lap és álomnapló.">
+    <link rel="canonical" href="https://somnivizyo.giraffeland.hu/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SomniVizyo">
+    <meta property="og:title" content="SomniVizyo – AI álomfejtés és Tarot jóslás">
+    <meta property="og:description" content="Írd le az álmod, és az AI megfejti a szimbólumait – vagy húzz Tarot-lapokat a kérdésedre.">
+    <meta property="og:url" content="https://somnivizyo.giraffeland.hu/">
+    <meta property="og:image" content="https://somnivizyo.giraffeland.hu/cards/3_the_sun.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SomniVizyo – AI álomfejtés és Tarot jóslás">
+    <meta name="twitter:description" content="AI álomfejtés és Tarot jóslás 6 nyelven, napi ingyen lappal.">
+    <meta name="twitter:image" content="https://somnivizyo.giraffeland.hu/cards/3_the_sun.png">
+    <link rel="icon" href="favicon.ico">
+
+    <!-- Betűtípusok és Ikonok -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- QR KÓD GENERÁTOR -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.0.0/qrcode.js"></script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(15, 12, 21, 0.85);
+            --gold: #C5A059;
+            --purple: #2d1b4e;
+            --text: #e0e0e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-image: url('background.jpg'), radial-gradient(ellipse at 50% -10%, #3b2566 0%, #1a1033 45%, #07040f 100%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        #fogCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            position: relative;
+            z-index: 10;
+            margin: 20px 0;
+        }
+
+        /* Fejléc */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            margin: 0;
+            color: #fff;
+        }
+
+        h1 span { color: var(--gold); }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select {
+            background: #000;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            max-width: 180px;
+        }
+
+        .credits {
+            border: 1px solid #555;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: rgba(0,0,0,0.6);
+            white-space: nowrap;
+        }
+
+        /* Inputok */
+        label {
+            display: block;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #444;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(197,160,89,0.2);
+        }
+
+        /* Gombok */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            transition: 0.3s;
+            border: 1px solid var(--gold);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple) 0%, #1a0b2e 100%);
+            color: var(--gold);
+        }
+
+        .btn-primary:hover {
+            background: var(--gold);
+            color: #1a0b2e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #666;
+            color: #ccc;
+            margin-top: 0;
+            font-size: 14px;
+            padding: 12px;
+        }
+
+        .btn-outline:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Loading */
+        .scan-wrapper { text-align: center; }
+        .scan-line-container {
+            width: 100%;
+            height: 3px;
+            background: rgba(197, 160, 89, 0.1);
+            position: relative;
+            overflow: hidden;
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+        .scan-line {
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--purple), transparent);
+            position: absolute;
+            animation: scan 1.8s infinite ease-in-out;
+            border-radius: 2px;
+        }
+        @keyframes scan {
+            0% { left: -30%; }
+            100% { left: 100%; }
+        }
+        .process-log-container {
+            color: #93c5fd;
+            font-size: 0.85rem;
+            height: 1.5em;
+        }
+
+        /* Kártyák */
+        #card-selection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            border: 1px dashed #444;
+            border-radius: 10px;
+        }
+
+        .card-slot {
+            width: 70px;
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 4px;
+        }
+
+        .card-slot.selected {
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 10px rgba(197, 160, 89, 0.8);
+            border-radius: 8px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+        }
+
+        .card-back {
+            background-image: url('cards/card_back.png');
+            background-size: cover;
+            border: 1px solid #C5A059;
+        }
+
+        .card-front {
+            background-color: #fff;
+            transform: rotateY(180deg);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .tab-menu {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #444;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #999;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            transition: 0.3s;
+        }
+
+        .tab-button.active {
+            color: var(--gold);
+            border-bottom: 2px solid var(--gold);
+            margin-bottom: -1px;
+        }
+
+        /* Eredmény */
+        #resultImage {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+            display: block;
+            min-height: 200px;
+            background: #111;
+        }
+
+        #resultText {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 16px;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .selected-cards-summary {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #e5e7eb;
+        }
+        .selected-cards-summary ul {
+            margin: 6px 0 4px 18px;
+            padding: 0;
+        }
+        .selected-cards-summary li {
+            margin-bottom: 3px;
+        }
+
+        #qr-canvas {
+            display: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-card {
+            background: var(--glass-bg);
+            border-radius: 16px;
+            padding: 24px 28px;
+            max-width: 360px;
+            width: calc(100% - 40px);
+            text-align: center;
+            border: 1px solid rgba(197,160,89,0.6);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+        }
+
+        /* CHANGED: Megosztás modal stílusai */
+        .share-modal-overlay { /* CHANGED */
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .share-modal-card { /* CHANGED */
+            background: var(--glass-bg);
+            border-radius: 18px;
+            padding: 22px 20px;
+            max-width: 420px;
+            width: calc(100% - 32px);
+            border: 1px solid rgba(197,160,89,0.7);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+
+        .share-modal-title { /* CHANGED */
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .share-modal-desc { /* CHANGED */
+            font-size: 14px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+
+        .share-grid { /* CHANGED */
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .share-btn-icon { /* CHANGED */
+            border-radius: 12px;
+            padding: 10px 6px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.8);
+            color: #e5e7eb;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .share-btn-icon i { /* CHANGED */
+            font-size: 20px;
+        }
+
+        .share-btn-icon:hover { /* CHANGED */
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .share-actions-row { /* CHANGED */
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .share-close-link { /* CHANGED */
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .share-confirm-btn { /* CHANGED */
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--gold);
+            background: linear-gradient(135deg, var(--purple), #1a0b2e);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        @media (min-width: 480px) { /* CHANGED */
+            .share-actions-row {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .share-confirm-btn {
+                width: auto;
+                min-width: 220px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 20mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body::before,
+            #fogCanvas,
+            .tab-menu,
+            header,
+            #section-input,
+            #tab-dream,
+            #tab-tarot,
+            #modal-paywall,
+            #modal-share, /* CHANGED */
+            .action-grid button#btn_copy,
+            .action-grid button#btn_pdf,
+            #btn-new-container {
+                display: none !important;
+            }
+
+            .container {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            #section-result { display: block !important; }
+
+            #resultText {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+            }
+
+            #resultImage {
+                max-height: 10cm;
+                object-fit: contain;
+                border: none !important;
+            }
+
+            #qr-canvas {
+                display: block !important;
+                margin: 10px auto !important;
+                width: 100px !important;
+                height: 100px !important;
+            }
+
+            .selected-cards-summary,
+            .selected-cards-summary li {
+                color: #000000 !important;
+            }
+        }
+    
+        .account-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .account-bar button{background:rgba(255,255,255,.08);color:var(--text);border:1px solid #555;border-radius:8px;padding:6px 12px;cursor:pointer}
+        .panel{background:var(--glass-bg);border:1px solid #444;border-radius:14px;padding:18px;margin-top:22px}
+        .panel h3{color:var(--gold);font-family:'Cinzel',serif;margin-bottom:10px}
+        .daily-flex{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+        .daily-flex img{width:110px;border-radius:10px}
+        .diary-entry{border-bottom:1px solid #3a3a4a;padding:10px 0;cursor:pointer}
+        .diary-entry small{color:#999}
+        footer{text-align:center;margin-top:28px;color:#888;font-size:13px}
+        footer a{color:#c9a86a;margin:0 8px}
+        .auth-input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#14101f;color:#eee}
+    </style>
+</head>
+<body>
+
+<canvas id="fogCanvas"></canvas>
+
+<div class="container">
+
+    <header>
+        <h1>SOMNI<span>VIZYO</span></h1>
+        <div class="controls">
+            <select id="langSelector" onchange="changeLanguage(this.value)"></select>
+            <div class="account-bar" id="accountBar">
+                <span id="accountLabel" style="font-size:13px;color:#bbb;"></span>
+                <button id="btnAuth" onclick="openAuth()">Belépés / Regisztráció</button>
+                <button id="btnLogout" class="hidden" onclick="doLogout()">Kilépés</button>
+            </div>
+            <div class="credits">
+                <i class="fa-solid fa-gem" style="color:#a855f7;"></i>
+                <span id="creditDisplay">...</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="tab-menu">
+        <button class="tab-button active" onclick="showTab('dream')" data-text-id="tab_dream">ÁLOMFEJTÉS</button>
+        <button class="tab-button" onclick="showTab('tarot')" data-text-id="tab_tarot">TAROT JÓSLÁS</button>
+    </div>
+
+    <!-- Álomfejtés -->
+    <div id="tab-dream" class="tab-content">
+        <div id="section-input">
+            <label id="lbl_dream">AZ ÁLOM LEÍRÁSA</label>
+            <textarea id="dreamInput" rows="5" placeholder="..."></textarea>
+            <button class="btn btn-primary" onclick="startAnalysis('dream')" id="btn-dream-start">
+                <span id="btn_analyze">LÁTOMÁS MEGIDÉZÉSE (1 KREDIT)</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <p style="text-align:center; font-size:12px; color:#666; margin-top:10px;">* 1 Kredit / Elemzés</p>
+        </div>
+        <div id="section-loading-dream" class="hidden" style="text-align:center; padding:40px;">
+            <div class="scan-wrapper">
+                <h3 style="color:var(--gold); margin-bottom: 10px;">ELEMENTS DECODING...</h3>
+                <div class="scan-line-container"><div class="scan-line"></div></div>
+                <div class="process-log-container">
+                    <i class="fas fa-cog log-icon"></i>
+                    <span id="loadingTextDream" class="blinking-cursor">...</span>
+                </div>
+                <img src="giphy.gif" alt="Loading animation" style="margin-top:20px; max-width:160px; border-radius:8px; display:block; margin-left:auto; margin-right:auto;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarot -->
+    <div id="tab-tarot" class="tab-content hidden">
+        <div id="tarot-setup">
+            <label data-text-id="tarot_question_label">MI A KÉRDÉSED/TÉMÁD?</label>
+            <textarea id="tarotQuestion" rows="2" placeholder="Pl.: Milyen irányt vegyek a karrieremben idén?"></textarea>
+
+            <div class="input-group" style="margin-top: 20px;">
+                <label data-text-id="tarot_spread_label">KIRAKÁSI MÓDSZER</label>
+                <select id="spreadSelect" onchange="updateSpreadLayout()">
+                    <option value="3card" data-text-id="spread_3">3 Lapos Kirakás (Múlt-Jelen-Jövő)</option>
+                    <option value="celtic" data-text-id="spread_celtic">Kelta Kereszt (10 Lapos, Átfogó)</option>
+                    <option value="decision" data-text-id="spread_decision">Döntési Kirakás (Opció A vs B)</option>
+                </select>
+            </div>
+        </div>
+
+        <p style="text-align:center; color:var(--gold); margin:20px 0; font-family:'Cinzel',serif; font-size:1.1rem;" id="spreadInfo">
+            Válassz ki 3 lapot az elemzéshez (5 kredit).
+        </p>
+
+        <div id="card-selection"></div>
+
+        <button class="btn btn-primary" onclick="startAnalysis('tarot')" id="btn-tarot-start" disabled style="margin-top: 30px;">
+            <span id="btn_tarot_analyze">TAROT ÉRTELMEZÉSE (5 KREDIT)</span> <i class="fas fa-hand-sparkles"></i>
+        </button>
+
+        <div id="section-loading-tarot" class="hidden" style="text-align:center; padding:40px;">
+            <div class="scan-wrapper">
+                <h3 style="color:var(--gold); margin-bottom: 10px;">ASTROLOGICAL ALIGNMENT...</h3>
+                <div class="scan-line-container"><div class="scan-line"></div></div>
+                <div class="process-log-container">
+                    <i class="fas fa-cog log-icon"></i>
+                    <span id="loadingTextTarot" class="blinking-cursor">...</span>
+                </div>
+                <img src="giphy.gif" alt="Loading animation" style="margin-top:20px; max-width:160px; border-radius:8px; display:block; margin-left:auto; margin-right:auto;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Eredmény -->
+    <div id="section-result" class="hidden">
+        <div class="print-header">
+            <h1>SOMNIVIZYO</h1>
+            <p id="report-type">Álom Elemzés</p>
+            <canvas id="qr-canvas"></canvas>
+        </div>
+
+        <img id="resultImage" src="" alt="Vizualizáció" onload="this.style.opacity=1" />
+
+        <h3 style="color:#C5A059; font-family:'Cinzel',serif; border-bottom:1px solid #444; padding-bottom:10px; margin-top:0;">
+            <i class="fa-solid fa-scroll"></i> <span id="lbl_interpretation">ÉRTELMEZÉS</span>
+        </h3>
+        <div id="resultText"></div>
+
+        <div class="action-grid">
+            <button class="btn btn-outline" onclick="copyToClipboard()" id="btn_copy">
+                <i class="fa-regular fa-copy"></i> MÁSOLÁS
+            </button>
+            <button class="btn btn-outline" onclick="shareResultImage()" id="btn_share_img">
+                <i class="fa-solid fa-image"></i> KÉP MEGOSZTÁSA
+            </button>
+            <button class="btn btn-outline" onclick="printResult()" id="btn_pdf">
+                <i class="fa-solid fa-print"></i> PDF MENTÉS
+            </button>
+        </div>
+
+        <div id="btn-new-container">
+            <button class="btn btn-outline" onclick="resetUI()">
+                <i class="fa-solid fa-rotate-right"></i> <span id="btn_new">ÚJ ÁLOM</span>
+            </button>
+        </div>
+    </div>
+
+<div class="panel" id="dailyPanel">
+        <h3>🌙 Napi Tarot-lap (ingyen)</h3>
+        <div class="daily-flex">
+            <img id="dailyCardImg" src="cards/card_back.png" alt="Napi Tarot-lap">
+            <div style="flex:1;min-width:220px">
+                <p id="dailyCardText">Húzd fel a mai lapodat – naponta egyszer, kredit nélkül.</p>
+                <button class="btn btn-outline" id="btnDaily" onclick="revealDailyCard()" style="margin-top:10px">Mai lap felfedése</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="diaryPanel">
+        <h3>📖 Álomnapló</h3>
+        <p style="color:#aaa;font-size:13px" id="diaryHint">A fejtéseid automatikusan ide kerülnek.</p>
+        <div id="diaryList"></div>
+    </div>
+
+    <footer>
+        <a href="tarot/">Tarot-kártyák jelentése</a>·
+        <a href="alom/">Álomszimbólumok</a>·
+        <a href="privacy.html">Adatvédelmi tájékoztató</a>·
+        <a href="terms.html">ÁSZF</a>
+        <p style="margin-top:8px">SomniVizyo – szórakoztató célú AI álomfejtés és Tarot. Nem helyettesít szakembert.</p>
+    </footer>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="modal-auth" class="hidden modal-overlay">
+    <div class="modal-card">
+        <h2 style="color:#fff;margin:0 0 10px 0">Fiók</h2>
+        <p style="color:#ccc;font-size:14px">Fiókkal a kreditek és az álomnapló a szerveren maradnak, eszközváltáskor sem vesznek el.</p>
+        <input class="auth-input" id="authEmail" type="email" placeholder="E-mail cím" autocomplete="email">
+        <input class="auth-input" id="authPassword" type="password" placeholder="Jelszó (min. 8 karakter)" autocomplete="current-password">
+        <p id="authError" style="color:#f88;font-size:13px;min-height:18px"></p>
+        <button class="btn btn-primary" onclick="doLogin()" style="margin-bottom:10px">Belépés</button>
+        <button class="btn btn-outline" onclick="doRegister()" style="margin-bottom:10px">Regisztráció (+15 induló kredit)</button>
+        <button onclick="closeAuth()" style="background:none;border:none;color:#666;cursor:pointer;text-decoration:underline">Bezárás</button>
+    </div>
+</div>
+
+<!-- PAYWALL MODAL -->
+<div id="modal-paywall" class="hidden modal-overlay">
+    <div class="modal-card">
+        <i class="fa-solid fa-lock" style="font-size:40px; color:#d00; margin-bottom:20px;"></i>
+        <h2 id="pw_title" style="color:#fff; margin:0 0 10px 0;">A Kapu Bezárult</h2>
+        <p id="pw_desc" style="color:#ccc;">Elfogyott a kredit.</p>
+        <a id="stripeLink" href="https://buy.stripe.com/4gM5kE5Ih5Xd2sJ6dLbEA00" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">5 KREDIT VÁSÁRLÁSA ($1)</a>
+        <a id="stripeLink25" href="https://buy.stripe.com/00w6oIfiRclB1oFgSpbEA01" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">25 KREDIT VÁSÁRLÁSA ($3)</a>
+        <!-- CHANGED: Megosztás gomb -->
+        <button id="btn_share" class="btn btn-primary" onclick="shareAppForCredits()" style="margin-bottom:10px;">
+            <i class="fa-solid fa-share-nodes"></i> APP MEGOSZTÁSA (+15 KREDIT)
+        </button>
+        <button onclick="closeModal()" style="background:none; border:none; color:#666; cursor:pointer; text-decoration:underline;">Bezárás</button>
+    </div>
+</div>
+
+<!-- CHANGED: Megosztás modal -->
+<div id="modal-share" class="hidden share-modal-overlay"> <!-- CHANGED -->
+    <div class="share-modal-card">
+        <h2 id="share_modal_title" class="share-modal-title">SomniVizyo – Megosztás</h2>
+        <p id="share_modal_desc" class="share-modal-desc">
+            Oszd meg az app linkjét valamelyik közösségi oldalon, majd kérd le a +15 kreditet.
+        </p>
+        <div class="share-grid">
+            <button class="share-btn-icon" onclick="shareTo('facebook')">
+                <i class="fa-brands fa-facebook-f"></i>
+                <span>Facebook</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareTo('x')">
+                <i class="fa-brands fa-x-twitter"></i>
+                <span>X / Twitter</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareTo('whatsapp')">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareTo('telegram')">
+                <i class="fa-brands fa-telegram"></i>
+                <span>Telegram</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareTo('reddit')">
+                <i class="fa-brands fa-reddit-alien"></i>
+                <span>Reddit</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareTo('email')">
+                <i class="fa-solid fa-envelope"></i>
+                <span>E-mail</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareNative()">
+                <i class="fa-solid fa-share-from-square"></i>
+                <span id="share_native_label">Natív megosztás</span>
+            </button>
+            <button class="share-btn-icon" onclick="shareCopy()">
+                <i class="fa-regular fa-copy"></i>
+                <span id="share_copy_label">Szöveg másolása</span>
+            </button>
+        </div>
+        <div class="share-actions-row">
+            <button id="btn_share_done" class="share-confirm-btn" onclick="confirmShareCredits()">
+                Megosztottam, kérem a +15 kreditet
+            </button>
+            <button class="share-close-link" onclick="closeShareModal()">Mégse</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STRIPE_LINK_5 = "https://buy.stripe.com/4gM5kE5Ih5Xd2sJ6dLbEA00";
+    const STRIPE_LINK_25 = "https://buy.stripe.com/00w6oIfiRclB1oFgSpbEA01";
+    const SHARE_BONUS_CREDITS = 15; // CHANGED
+
+    const TAROT_CREDIT_COST = 5;
+    const TAROT_CELTIC_CREDIT_COST = 10;
+    function tarotCreditCost(){ return D.spreadSelect && D.spreadSelect.value === 'celtic' ? TAROT_CELTIC_CREDIT_COST : TAROT_CREDIT_COST; }
+    const DREAM_CREDIT_COST = 1;
+    const INITIAL_CREDITS = 15; // CHANGED: kezdő kredit 25 -> 15
+
+    const CARD_ASSET_PATH = "cards/";
+
+    const cardFileNames = [
+        "0_the_magician", "10_the_hanged_man", "11_justice", "12_wheel_of_fortune", "13_the_hermit", "14_strength",
+        "15_the_chariot", "16_the_lovers", "17_the_hierophant", "18_the_emperor", "19_the_empress", "1_the_world",
+        "20_the_high_priestess", "21_the_fool", "2_judgement", "3_the_sun", "4_the_moon", "5_the_star", "6_the_tower",
+        "7_the_devil", "8_temperance", "9_death"
+    ];
+
+    const tarotCardNames = {
+        "0_the_magician": { en: "The Magician", hu: "A Mágus", de: "Der Magier", es: "El Mago", el: "Ο Μάγος", ar: "الساحر" },
+        "10_the_hanged_man": { en: "The Hanged Man", hu: "Az Akasztott Ember", de: "Der Gehängte", es: "El Colgado", el: "Ο Κρεμασμένος", ar: "الرجل المشنوق" },
+        "11_justice": { en: "Justice", hu: "Az Igazságosság", de: "Die Gerechtigkeit", es: "La Justicia", el: "Η Δικαιοσύνη", ar: "العدالة" },
+        "12_wheel_of_fortune": { en: "Wheel of Fortune", hu: "A Szerencsekerék", de: "Das Rad des Schicksals", es: "La Rueda de la Fortuna", el: "Ο Τροχός της Τύχης", ar: "عجلة الحظ" },
+        "13_the_hermit": { en: "The Hermit", hu: "A Remete", de: "Der Eremit", es: "El Ermitaño", el: "Ο Ερημίτης", ar: "الناسك" },
+        "14_strength": { en: "Strength", hu: "Az Erő", de: "Die Stärke", es: "La Fuerza", el: "Η Δύναμη", ar: "القوة" },
+        "15_the_chariot": { en: "The Chariot", hu: "A Diadalszekér", de: "Der Wagen", es: "El Carro", el: "Το Άρμα", ar: "العربة" },
+        "16_the_lovers": { en: "The Lovers", hu: "A Szeretők", de: "Die Liebenden", es: "Los Enamorados", el: "Οι Ερωτευμένοι", ar: "العشاق" },
+        "17_the_hierophant": { en: "The Hierophant", hu: "A Főpap", de: "Der Hierophant", es: "El Papa", el: "Ο Ιεροφάντης", ar: "الكاهن الأكبر" },
+        "18_the_emperor": { en: "The Emperor", hu: "A Császár", de: "Der Kaiser", es: "El Emperador", el: "Ο Αυτοκράτορας", ar: "الإمبراطور" },
+        "19_the_empress": { en: "The Empress", hu: "A Császárnő", de: "Die Kaiserin", es: "La Emperatriz", el: "Η Αυτοκράτειρα", ar: "الإمبراطورة" },
+        "1_the_world": { en: "The World", hu: "A Világ", de: "Die Welt", es: "El Mundo", el: "Ο Κόσμος", ar: "العالم" },
+        "20_the_high_priestess": { en: "The High Priestess", hu: "A Főpapnő", de: "Die Hohepriesterin", es: "La Sacerdotisa", el: "Η Υέρεια", ar: "الكاهنة الكبرى" },
+        "21_the_fool": { en: "The Fool", hu: "A Bolond", de: "Der Narr", es: "El Loco", el: "Ο Τρελός", ar: "الأحمق" },
+        "2_judgement": { en: "Judgement", hu: "Az Ítélet", de: "Das Gericht", es: "El Juicio", el: "Η Κρίση", ar: "الحكم" },
+        "3_the_sun": { en: "The Sun", hu: "A Nap", de: "Die Sonne", es: "El Sol", el: "Ο Ήλιος", ar: "الشمس" },
+        "4_the_moon": { en: "The Moon", hu: "A Hold", de: "Der Mond", es: "La Luna", el: "Η Σελήνη", ar: "القمر" },
+        "5_the_star": { en: "The Star", hu: "A Csillag", de: "Der Stern", es: "La Estrella", el: "Το Αστέρι", ar: "النجم" },
+        "6_the_tower": { en: "The Tower", hu: "A Torony", de: "Der Turm", es: "La Torre", el: "Ο Πύργος", ar: "البرج" },
+        "7_the_devil": { en: "The Devil", hu: "Az Ördög", de: "Der Teufel", es: "El Diablo", el: "Ο Διάβολος", ar: "الشيطان" },
+        "8_temperance": { en: "Temperance", hu: "A Mértékletesség", de: "Die Mäßigung", es: "La Templanza", el: "Η Εγκράτεια", ar: "الاعتدال" },
+        "9_death": { en: "Death", hu: "A Halál", de: "Der Tod", es: "La Muerte", el: "Ο Θάνατος", ar: "الموت" }
+    };
+
+    const languages = [
+        { code: 'hu', name: 'Hungarian', label: 'Magyar' },
+        { code: 'en', name: 'English', label: 'English' },
+        { code: 'de', name: 'German', label: 'Deutsch' },
+        { code: 'es', name: 'Spanish', label: 'Español' },
+        { code: 'el', name: 'Greek', label: 'Ελληνικά' },
+        { code: 'ar', name: 'Arabic', label: 'العربية' }
+    ];
+
+    const uiTranslations = {
+        hu: {
+            tab_dream: "ÁLOMFEJTÉS",
+            tab_tarot: "TAROT JÓSLÁS",
+            report_type_dream: "ÁLOM ELEMZÉS",
+            report_type_tarot: "TAROT JÓSLAT",
+            lbl_dream: "AZ ÁLOM LEÍRÁSA",
+            placeholder: "Egy sötét erdőben jártam...",
+            tarot_placeholder: "Pl.: Milyen irányt vegyek a karrieremben idén?",
+            btn_analyze: "LÁTOMÁS MEGIDÉZÉSE",
+            lbl_interpretation: "ÉRTELMEZÉS",
+            btn_new: "ÚJ ÁLOM",
+            btn_new_tarot: "ÚJ JÓSLAT",
+            pw_title: "A Kapu Bezárult",
+            pw_desc: "Elfogyott a spirituális energiád.",
+            btn_buy: "5 Kredit Vásárlása",
+            error_empty: "Írd le az álmod!",
+            error_tarot_empty: "Írd le a kérdésed vagy témád a tarot elemzéshez!",
+            loading: "Csillagállások vizsgálata...",
+            btn_copy: "MÁSOLÁS",
+            btn_pdf: "PDF MENTÉS",
+            tarot_question_label: "MI A KÉRDÉSED/TÉMÁD?",
+            tarot_spread_label: "KIRAKÁSI MÓDSZER",
+            spread_3: "3 Lapos Kirakás (Múlt-Jelen-Jövő)",
+            spread_celtic: "Kelta Kereszt (10 Lapos, Átfogó)",
+            spread_decision: "Döntési Kirakás (Opció A vs B)",
+            spread_info_select: "Válassz ki pontosan %N lapot az elemzéshez (%C kredit).",
+            error_card_count: "Hibás kártyaszám! Pontosan %N lapot válassz ki.",
+            btn_tarot_analyze: "TAROT ÉRTELMEZÉSE",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "Tarot Kirakás",
+            dream_img_desc: "Álom vizualizáció",
+            api_error_msg: "Hiba történt az elemzés közben. Próbáld újra később.",
+            'loading-messages': [
+                "Csillagállások vizsgálata...",
+                "Tudatalatti dekódolása...",
+                "Szimbólumok értelmezése...",
+                "Látomás generálása...",
+                "Jóslat véglegesítése..."
+            ],
+            selected_cards_title: "Választott lapok",
+            selected_cards_en_label: "Eredeti (angol)",
+            selected_cards_local_label: "Beállított nyelven",
+            share_button: "APP MEGOSZTÁSA (+15 KREDIT)",
+            share_title: "SomniVizyo – Álom- és Tarot kártyavető", <!-- CHANGED (finomhangolható) -->
+            share_text: "Most próbálom a SomniVizyo online álom- és tarot kártya vető appot. Nézd meg te is:", <!-- CHANGED -->
+            share_copied: "A megosztó szöveg a vágólapra került, illeszd be és oszd meg!",
+            share_thanks: "Köszönjük a megosztást! +15 kredit jóváírva.",
+            share_cancel: "A megosztás megszakadt, nem írtunk jóvá kreditet.",
+            share_confirm: "Megosztottam, kérem a +15 kreditet", // CHANGED
+            share_native: "Natív megosztás (mobil)", // CHANGED
+            share_copy: "Szöveg másolása" // CHANGED
+        },
+        en: {
+            tab_dream: "DREAM ANALYSIS",
+            tab_tarot: "TAROT READING",
+            report_type_dream: "DREAM ANALYSIS",
+            report_type_tarot: "TAROT READING",
+            lbl_dream: "DREAM DESCRIPTION",
+            placeholder: "I was walking in a dark forest...",
+            tarot_placeholder: "E.g.: What direction should I take in my career this year?",
+            btn_analyze: "SUMMON VISION",
+            lbl_interpretation: "INTERPRETATION",
+            btn_new: "NEW DREAM",
+            btn_new_tarot: "NEW READING",
+            pw_title: "The Gate is Closed",
+            pw_desc: "You have run out of spiritual energy.",
+            btn_buy: "Buy 5 Credits",
+            error_empty: "Please describe your dream!",
+            error_tarot_empty: "Please write your question or topic for the tarot reading!",
+            loading: "Aligning stars...",
+            btn_copy: "COPY TEXT",
+            btn_pdf: "SAVE PDF",
+            tarot_question_label: "WHAT IS YOUR QUESTION/TOPIC?",
+            tarot_spread_label: "SPREAD METHOD",
+            spread_3: "3 Card Spread (Past-Present-Future)",
+            spread_celtic: "Celtic Cross (10 Cards, Comprehensive)",
+            spread_decision: "Decision Spread (Option A vs B)",
+            spread_info_select: "Select exactly %N cards for the reading (%C credits).",
+            error_card_count: "Incorrect card count! Please select exactly %N cards.",
+            btn_tarot_analyze: "ANALYZE TAROT",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "Tarot Spread",
+            dream_img_desc: "Dream visualization",
+            api_error_msg: "An error occurred while generating the reading. Please try again later.",
+            'loading-messages': [
+                "Aligning stars...",
+                "Decoding subconscious...",
+                "Interpreting symbols...",
+                "Generating vision...",
+                "Finalizing reading..."
+            ],
+            selected_cards_title: "Selected Cards",
+            selected_cards_en_label: "Original (English)",
+            selected_cards_local_label: "In selected language",
+            share_button: "SHARE APP (+15 CREDITS)",
+            share_title: "SomniVizyo – Dream & Tarot Card Reader", // CHANGED (pontosabb)
+            share_text: "I’m trying the SomniVizyo online dream and tarot card reading app right now. Check it out:", // CHANGED
+            share_copied: "Share text copied to clipboard – paste it into your favourite app.",
+            share_thanks: "Thanks for sharing! +15 credits added.",
+            share_cancel: "Share was cancelled, no credits were added.",
+            share_confirm: "I've shared it – add +15 credits", // CHANGED
+            share_native: "Native share (mobile)", // CHANGED
+            share_copy: "Copy text" // CHANGED
+        },
+        de: {
+            tab_dream: "TRAUMDEUTUNG",
+            tab_tarot: "TAROT-LEGUNG",
+            report_type_dream: "TRAUMANALYSE",
+            report_type_tarot: "TAROT-LESUNG",
+            lbl_dream: "TRAUMBESCHREIBUNG",
+            placeholder: "Ich ging in einem dunklen Wald spazieren...",
+            tarot_placeholder: "Z.B.: Welche Richtung soll ich dieses Jahr in meiner Karriere einschlagen?",
+            btn_analyze: "VISION HERBEIRUFEN",
+            lbl_interpretation: "DEUTUNG",
+            btn_new: "NEUER TRAUM",
+            btn_new_tarot: "NEUE LESUNG",
+            pw_title: "Das Tor ist geschlossen",
+            pw_desc: "Deine spirituelle Energie ist aufgebraucht.",
+            btn_buy: "5 Credits kaufen",
+            error_empty: "Bitte beschreibe deinen Traum!",
+            error_tarot_empty: "Bitte schreibe deine Frage oder dein Thema für die Tarotlegung!",
+            loading: "Sterne werden ausgerichtet...",
+            btn_copy: "TEXT KOPIEREN",
+            btn_pdf: "PDF SPEICHERN",
+            tarot_question_label: "WAS IST DEINE FRAGE/DEIN THEMA?",
+            tarot_spread_label: "LEGEMUSTER",
+            spread_3: "3-Karten-Legung (Vergangenheit-Gegenwart-Zukunft)",
+            spread_celtic: "Keltisches Kreuz (10 Karten, umfassend)",
+            spread_decision: "Entscheidungslegung (Option A vs. B)",
+            spread_info_select: "Wähle genau %N Karten für die Legung (%C Credits).",
+            error_card_count: "Falsche Kartenzahl! Bitte wähle genau %N Karten.",
+            btn_tarot_analyze: "TAROT DEUTEN",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "Tarot-Legung",
+            dream_img_desc: "Traumvisualisierung",
+            api_error_msg: "Bei der Generierung der Deutung ist ein Fehler aufgetreten. Bitte versuche es später erneut.",
+            'loading-messages': [
+                "Sterne werden ausgerichtet...",
+                "Unterbewusstes wird entschlüsselt...",
+                "Symbole werden gedeutet...",
+                "Vision wird erzeugt...",
+                "Lesung wird vervollständigt..."
+            ],
+            selected_cards_title: "Ausgewählte Karten",
+            selected_cards_en_label: "Original (Englisch)",
+            selected_cards_local_label: "In gewählter Sprache",
+            share_button: "APP TEILEN (+15 CREDITS)",
+            share_title: "SomniVizyo – Traum- & Tarotkarten-Legung", // CHANGED (pontosabb)
+            share_text: "Ich teste gerade die SomniVizyo App für Online-Traum- und Tarotkartenlegungen. Schau sie dir auch an:", // CHANGED
+            share_copied: "Der Text zum Teilen wurde in die Zwischenablage kopiert.",
+            share_thanks: "Danke fürs Teilen! +15 Credits gutgeschrieben.",
+            share_cancel: "Teilen wurde abgebrochen, keine Credits gutgeschrieben.",
+            share_confirm: "Ich habe geteilt – bitte +15 Credits", // CHANGED
+            share_native: "Systemteilen (mobil)", // CHANGED
+            share_copy: "Text kopieren" // CHANGED
+        },
+        es: {
+            tab_dream: "ANÁLISIS DE SUEÑOS",
+            tab_tarot: "LECTURA DE TAROT",
+            report_type_dream: "ANÁLISIS DE SUEÑO",
+            report_type_tarot: "LECTURA DE TAROT",
+            lbl_dream: "DESCRIPCIÓN DEL SUEÑO",
+            placeholder: "Caminaba por un bosque oscuro...",
+            tarot_placeholder: "P.ej.: ¿Qué rumbo debería tomar en mi carrera este año?",
+            btn_analyze: "INVOCAR VISIÓN",
+            lbl_interpretation: "INTERPRETACIÓN",
+            btn_new: "NUEVO SUEÑO",
+            btn_new_tarot: "NUEVA LECTURA",
+            pw_title: "La puerta está cerrada",
+            pw_desc: "Te has quedado sin energía espiritual.",
+            btn_buy: "Comprar 5 créditos",
+            error_empty: "¡Describe tu sueño, por favor!",
+            error_tarot_empty: "Escribe tu pregunta o tema para la lectura de tarot.",
+            loading: "Alineando las estrellas...",
+            btn_copy: "COPIAR TEXTO",
+            btn_pdf: "GUARDAR PDF",
+            tarot_question_label: "¿CUÁL ES TU PREGUNTA/TEMA?",
+            tarot_spread_label: "MÉTODO DE TIRADA",
+            spread_3: "Tirada de 3 cartas (Pasado-Presente-Futuro)",
+            spread_celtic: "Cruz Celta (10 cartas, completa)",
+            spread_decision: "Tirada de decisión (Opción A vs B)",
+            spread_info_select: "Selecciona exactamente %N cartas para la lectura (%C créditos).",
+            error_card_count: "¡Número de cartas incorrecto! Selecciona exactamente %N cartas.",
+            btn_tarot_analyze: "INTERPRETAR TAROT",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "Tirada de tarot",
+            dream_img_desc: "Visualización de sueño",
+            api_error_msg: "Ocurrió un error al generar la lectura. Inténtalo de nuevo más tarde.",
+            'loading-messages': [
+                "Alineando las estrellas...",
+                "Decodificando el subconsciente...",
+                "Interpretando símbolos...",
+                "Generando visión...",
+                "Finalizando lectura..."
+            ],
+            selected_cards_title: "Cartas elegidas",
+            selected_cards_en_label: "Original (inglés)",
+            selected_cards_local_label: "En idioma elegido",
+            share_button: "COMPARTIR APP (+15 CRÉDITOS)",
+            share_title: "SomniVizyo – Sueños y tiradas de cartas del tarot", // CHANGED
+            share_text: "Ahora mismo estoy probando SomniVizyo, una app online para interpretación de sueños y tiradas de cartas del tarot. Échale un vistazo:", // CHANGED
+            share_copied: "El texto para compartir se copió al portapapeles.",
+            share_thanks: "¡Gracias por compartir! Se han añadido 15 créditos.",
+            share_cancel: "El uso compartido se canceló, no se añadieron créditos.",
+            share_confirm: "Ya he compartido – añadir +15 créditos", // CHANGED
+            share_native: "Compartir nativo (móvil)", // CHANGED
+            share_copy: "Copiar texto" // CHANGED
+        },
+        el: {
+            tab_dream: "ΑΝΑΛΥΣΗ ΟΝΕΙΡΩΝ",
+            tab_tarot: "ΑΝΑΓΝΩΣΗ ΤΑΡΩ",
+            report_type_dream: "ΑΝΑΛΥΣΗ ΟΝΕΙΡΟΥ",
+            report_type_tarot: "ΑΝΑΓΝΩΣΗ ΤΑΡΩ",
+            lbl_dream: "ΠΕΡΙΓΡΑΦΗ ΟΝΕΙΡΟΥ",
+            placeholder: "Περπατούσα σε ένα σκοτεινό δάσος...",
+            tarot_placeholder: "Π.χ.: Ποια πορεία να ακολουθήσω στην καριέρα μου φέτος;",
+            btn_analyze: "ΕΠΙΚΛΗΣΗ ΟΡΑΣΗΣ",
+            lbl_interpretation: "ΕΡΜΗΝΕΙΑ",
+            btn_new: "ΝΕΟ ΟΝΕΙΡΟ",
+            btn_new_tarot: "ΝΕΑ ΠΡΟΒΛΕΨΗ",
+            pw_title: "Η Πύλη Έκλεισε",
+            pw_desc: "Η πνευματική σου ενέργεια εξαντλήθηκε.",
+            btn_buy: "Αγορά 5 πιστώσεων",
+            error_empty: "Περιέγραψε το όνειρό σου!",
+            error_tarot_empty: "Γράψε την ερώτηση ή το θέμα σου για την ανάγνωση ταρώ.",
+            loading: "Ευθυγράμμιση των άστρων...",
+            btn_copy: "ΑΝΤΙΓΡΑΦΗ ΚΕΙΜΕΝΟΥ",
+            btn_pdf: "ΑΠΟΘΗΚΕΥΣΗ PDF",
+            tarot_question_label: "ΠΟΙΑ ΕΙΝΑΙ Η ΕΡΩΤΗΣΗ/ΤΟ ΘΕΜΑ ΣΟΥ;",
+            tarot_spread_label: "ΜΕΘΟΔΟΣ ΑΝΟΙΓΜΑΤΟΣ",
+            spread_3: "Άνοιγμα 3 καρτών (Παρελθόν-Παρόν-Μέλλον)",
+            spread_celtic: "Κέλτικος Σταυρός (10 κάρτες, αναλυτικό)",
+            spread_decision: "Άνοιγμα απόφασης (Επιλογή A vs B)",
+            spread_info_select: "Επίλεξε ακριβώς %N κάρτες για την ανάγνωση (%C πιστώσεις).",
+            error_card_count: "Λάθος αριθμός καρτών! Επίλεξε ακριβώς %N κάρτες.",
+            btn_tarot_analyze: "ΕΡΜΗΝΕΙΑ ΤΑΡΩ",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "Άνοιγμα ταρώ",
+            dream_img_desc: "Οπτικοποίηση ονείρου",
+            api_error_msg: "Προέκυψε σφάλμα κατά τη δημιουργία της ανάγνωσης. Δοκίμασε ξανά αργότερα.",
+            'loading-messages': [
+                "Ευθυγράμμιση των άστρων...",
+                "Αποκωδικοποίηση υποσυνείδητου...",
+                "Ερμηνεία συμβόλων...",
+                "Δημιουργία οράματος...",
+                "Ολοκλήρωση ανάγνωσης..."
+            ],
+            selected_cards_title: "Επιλεγμένες κάρτες",
+            selected_cards_en_label: "Πρωτότυπο (αγγλικά)",
+            selected_cards_local_label: "Στη γλώσσα που επέλεξες",
+            share_button: "ΚΟΙΝΟΠΟΙΗΣΗ APP (+15 ΠΙΣΤΩΣΕΙΣ)",
+            share_title: "SomniVizyo – Ανάλυση ονείρων & ρίξιμο καρτών ταρώ", // CHANGED
+            share_text: "Αυτή τη στιγμή δοκιμάζω το SomniVizyo, μια online εφαρμογή για ανάλυση ονείρων και ρίξιμο καρτών ταρώ. Ρίξε κι εσύ μια ματιά:", // CHANGED
+            share_copied: "Το κείμενο κοινοποίησης αντιγράφηκε στο πρόχειρο.",
+            share_thanks: "Ευχαριστούμε για την κοινοποίηση! +15 πιστώσεις.",
+            share_cancel: "Η κοινοποίηση ακυρώθηκε, δεν προστέθηκαν πιστώσεις.",
+            share_confirm: "Έκανα κοινοποίηση – δώσε +15 πιστώσεις", // CHANGED
+            share_native: "Κοινή χρήση συστήματος (κινητό)", // CHANGED
+            share_copy: "Αντιγραφή κειμένου" // CHANGED
+        },
+        ar: {
+            tab_dream: "تفسير الأحلام",
+            tab_tarot: "قراءة التاروت",
+            report_type_dream: "تحليل الحلم",
+            report_type_tarot: "قراءة التاروت",
+            lbl_dream: "وصف الحلم",
+            placeholder: "كنت أمشي في غابة مظلمة...",
+            tarot_placeholder: "مثال: أي اتجاه يجب أن أسلكه في مسيرتي المهنية هذا العام؟",
+            btn_analyze: "استحضار الرؤية",
+            lbl_interpretation: "التفسير",
+            btn_new: "حلم جديد",
+            btn_new_tarot: "قراءة جديدة",
+            pw_title: "أُغلق الباب",
+            pw_desc: "نفدت طاقتك الروحية.",
+            btn_buy: "شراء 5 أرصدة",
+            error_empty: "من فضلك صف حلمك!",
+            error_tarot_empty: "اكتب سؤالك أو موضوعك لقراءة التاروت.",
+            loading: "محاذاة النجوم...",
+            btn_copy: "نسخ النص",
+            btn_pdf: "حفظ PDF",
+            tarot_question_label: "ما هو سؤالك / موضوعك؟",
+            tarot_spread_label: "طريقة الفَرد",
+            spread_3: "فَرد 3 بطاقات (ماضٍ-حاضر-مستقبل)",
+            spread_celtic: "الصليب الكلتي (10 بطاقات، شامل)",
+            spread_decision: "فرد القرار (الخيار أ مقابل ب)",
+            spread_info_select: "اختر بالضبط %N بطاقة للقراءة (%C رصيد).",
+            error_card_count: "عدد بطاقات غير صحيح! اختر %N بطاقة بالضبط.",
+            btn_tarot_analyze: "تفسير التاروت",
+            tarot_prompt_instruction_dream:
+                "You are a professional Jungian dream analyst. Interpret ONLY the user's dream text, based on symbols, archetypes and subconscious processes. Do NOT mention tarot, cards, decks, spreads, astrology or any kind of divination. Write a clear, empathetic interpretation. Use HTML <p> tags for paragraphs only. The language of your answer must be {LANG}.",
+            tarot_prompt_instruction_tarot:
+                "You are a mystical Tarot Master. Analyze the tarot spread and the user's question. First, briefly introduce the chosen spread. Then interpret each selected card according to its position and name. Finally, give a summary advice. Use only HTML <p> tags for paragraphs. The language of your answer MUST be {LANG}.",
+            tarot_img_desc: "فرد بطاقات التاروت",
+            dream_img_desc: "تصوير الحلم",
+            api_error_msg: "حدث خطأ أثناء إنشاء القراءة. حاول مرة أخرى لاحقاً.",
+            'loading-messages': [
+                "محاذاة النجوم...",
+                "فك شفرة اللاوعي...",
+                "تفسير الرموز...",
+                "إنشاء الرؤية...",
+                "إتمام القراءة..."
+            ],
+            selected_cards_title: "البطاقات المختارة",
+            selected_cards_en_label: "الأصل (إنجليزي)",
+            selected_cards_local_label: "باللغة المختارة",
+            share_button: "مشاركة التطبيق (+15 رصيدًا)",
+            share_title: "SomniVizyo – تفسير الأحلام وقراءة بطاقات التاروت", // CHANGED
+            share_text: "أجرب الآن تطبيق SomniVizyo عبر الإنترنت لتفسير الأحلام وقراءة بطاقات التاروت. ألقِ نظرة أنت أيضًا:", // CHANGED
+            share_copied: "تم نسخ نص المشاركة إلى الحافظة.",
+            share_thanks: "شكرًا على المشاركة! تمت إضافة 15 رصيدًا.",
+            share_cancel: "تم إلغاء المشاركة، لم تُضف أي أرصدة.",
+            share_confirm: "لقد شاركت – أضف +15 رصيدًا", // CHANGED
+            share_native: "مشاركة نظامية (جوال)", // CHANGED
+            share_copy: "نسخ النص" // CHANGED
+        }
+    };
+
+    let currentLangCode = 'hu';
+    let credits = INITIAL_CREDITS;
+    let selectedCards = [];
+    let requiredCards = 3;
+
+    const D = {
+        inputSection: document.getElementById('section-input'),
+        loadingDream: document.getElementById('section-loading-dream'),
+        loadingTarot: document.getElementById('section-loading-tarot'),
+        resultSection: document.getElementById('section-result'),
+        cardSelection: document.getElementById('card-selection'),
+        dreamInput: document.getElementById('dreamInput'),
+        tarotQuestion: document.getElementById('tarotQuestion'),
+        spreadSelect: document.getElementById('spreadSelect'),
+        spreadInfo: document.getElementById('spreadInfo'),
+        btnTarotStart: document.getElementById('btn-tarot-start'),
+        resultImage: document.getElementById('resultImage'),
+        resultText: document.getElementById('resultText'),
+        reportType: document.getElementById('report-type'),
+        qrCanvas: document.getElementById('qr-canvas')
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initCanvas();
+        initLanguageSelection();
+        loadCards();
+        updateCreditDisplay();
+        initAccount();
+        initDailyCard();
+        loadDiary();
+    });
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+        return arr;
+    }
+
+    function initLanguageSelection() {
+        const select = document.getElementById('langSelector');
+        languages.forEach(l => {
+            let opt = document.createElement('option');
+            opt.value = l.code;
+            opt.text = l.label;
+            select.appendChild(opt);
+        });
+        const userLang = navigator.language.split('-')[0];
+        currentLangCode = languages.find(l => l.code === userLang) ? userLang : 'en';
+        select.value = currentLangCode;
+        document.body.dir = (currentLangCode === 'ar') ? 'rtl' : 'ltr';
+        updateUI();
+    }
+
+    function renderCredits(){ document.getElementById('creditDisplay').innerText = credits; }
+    function updateCreditDisplay() {
+        if (accountMode && accountUser) { credits = accountUser.credits; renderCredits(); return; }
+        const stored = localStorage.getItem('somni_credits');
+        if (stored === null) {
+            credits = INITIAL_CREDITS; // CHANGED: csak első indításkor 15
+            localStorage.setItem('somni_credits', credits); // CHANGED
+        } else {
+            credits = parseInt(stored);
+            if (isNaN(credits)) { // CHANGED
+                credits = 0;
+                localStorage.setItem('somni_credits', credits);
+            }
+        }
+        renderCredits();
+    }
+
+    // A fizetési jóváírás kizárólag Stripe webhookból történik (api.php).
+    // URL-paraméter alapján SOHA nem írunk jóvá kreditet.
+    function refreshStripeLinks() {
+        const ref = (accountUser && accountUser.id) ? ('?client_reference_id=' + encodeURIComponent(accountUser.id)) : '';
+        document.getElementById('stripeLink').href = STRIPE_LINK_5 + ref;
+        document.getElementById('stripeLink25').href = STRIPE_LINK_25 + ref;
+    }
+
+    function changeLanguage(val) {
+        currentLangCode = val;
+        document.body.dir = (currentLangCode === 'ar') ? 'rtl' : 'ltr';
+        updateUI();
+        updateSpreadLayout();
+    }
+
+    function showTab(tabName) {
+        document.getElementById('tab-dream').classList.add('hidden');
+        document.getElementById('tab-tarot').classList.add('hidden');
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.tab-button[onclick="showTab('${tabName}')"]`).classList.add('active'); // CHANGED
+
+        resetUI(tabName);
+        if (tabName === 'tarot') {
+            loadCards();
+        }
+    }
+
+    function updateUI() {
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+
+        document.querySelectorAll('[data-text-id]').forEach(el => {
+            const key = el.getAttribute('data-text-id');
+            if (t[key]) {
+                el.innerText = t[key];
+            }
+        });
+
+        const dreamBtn = document.getElementById('btn_analyze');
+        if (dreamBtn) {
+            dreamBtn.textContent = `${t.btn_analyze} (${DREAM_CREDIT_COST} KREDIT)`;
+        }
+
+        const tarotSpan = document.getElementById('btn_tarot_analyze');
+        if (tarotSpan) {
+            tarotSpan.textContent = `${t.btn_tarot_analyze} (${tarotCreditCost()} KREDIT)`;
+        }
+
+        D.dreamInput.placeholder = t.placeholder;
+        D.tarotQuestion.placeholder = t.tarot_placeholder || D.tarotQuestion.placeholder;
+
+        document.getElementById('pw_title').innerText = t.pw_title;
+        document.getElementById('pw_desc').innerText = t.pw_desc;
+        document.getElementById('btn_copy').innerHTML = `<i class="fa-regular fa-copy"></i> ${t.btn_copy}`;
+        document.getElementById('btn_pdf').innerHTML = `<i class="fa-solid fa-print"></i> ${t.btn_pdf}`;
+        document.getElementById('btn_new').innerText = t.btn_new;
+
+        const shareBtn = document.getElementById('btn_share');
+        if (shareBtn && t.share_button) {
+            shareBtn.innerHTML = `<i class="fa-solid fa-share-nodes"></i> ${t.share_button}`;
+        }
+
+        const shareTitle = document.getElementById('share_modal_title');
+        const shareDesc = document.getElementById('share_modal_desc');
+        const shareDone = document.getElementById('btn_share_done');
+        const shareNativeLabel = document.getElementById('share_native_label');
+        const shareCopyLabel = document.getElementById('share_copy_label');
+
+        if (shareTitle) shareTitle.innerText = t.share_title || "SomniVizyo – Megosztás";
+        if (shareDesc) shareDesc.innerText = t.share_text || "";
+        if (shareDone) shareDone.innerText = t.share_confirm || "Megosztottam, kérem a +15 kreditet";
+        if (shareNativeLabel) shareNativeLabel.innerText = t.share_native || "Natív megosztás";
+        if (shareCopyLabel) shareCopyLabel.innerText = t.share_copy || "Szöveg másolása";
+    }
+
+    function loadCards() {
+        D.cardSelection.innerHTML = '';
+        const indices = shuffleArray([...Array(cardFileNames.length).keys()]);
+
+        indices.forEach(id => {
+            const card = document.createElement('div');
+            card.classList.add('card-slot');
+            card.setAttribute('data-card-id', id);
+            card.onclick = () => selectCard(id, card);
+
+            const imgName = cardFileNames[id];
+
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">
+                        <img src="${CARD_ASSET_PATH}${imgName}.png" class="card-image" alt="${imgName.replace(/_/g, ' ')}">
+                    </div>
+                </div>
+            `;
+            D.cardSelection.appendChild(card);
+        });
+
+        updateSpreadLayout(false);
+    }
+
+    function updateSpreadLayout(resetSelection = true) {
+        const spreadType = D.spreadSelect.value;
+
+        switch (spreadType) {
+            case '3card':
+            case 'decision':
+                requiredCards = 3;
+                break;
+            case 'celtic':
+                requiredCards = 10;
+                break;
+            default:
+                requiredCards = 3;
+                break;
+        }
+
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+
+        let infoText = t.spread_info_select
+            .replace('%N', requiredCards)
+            .replace('%C', tarotCreditCost());
+
+        D.spreadInfo.innerText = infoText;
+        const _ts = document.getElementById('btn_tarot_analyze');
+        if (_ts) _ts.textContent = `${t.btn_tarot_analyze} (${tarotCreditCost()} KREDIT)`;
+
+        if (resetSelection) {
+            selectedCards = [];
+            document.querySelectorAll('.card-slot').forEach(card => {
+                card.classList.remove('selected');
+                const inner = card.querySelector('.card-inner');
+                if (inner) inner.classList.remove('flipped');
+            });
+        }
+
+        checkTarotButton();
+    }
+
+    function selectCard(cardId, cardElement) {
+        const isSelected = selectedCards.includes(cardId);
+        const inner = cardElement.querySelector('.card-inner');
+
+        if (isSelected) {
+            selectedCards = selectedCards.filter(id => id !== cardId);
+            cardElement.classList.remove('selected');
+            if (inner) inner.classList.remove('flipped');
+        } else {
+            if (selectedCards.length < requiredCards) {
+                selectedCards.push(cardId);
+                cardElement.classList.add('selected');
+                if (inner) inner.classList.add('flipped');
+            } else {
+                const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+                alert(t.error_card_count.replace('%N', requiredCards));
+            }
+        }
+        checkTarotButton();
+    }
+
+    function checkTarotButton() {
+        const isReady = selectedCards.length === requiredCards;
+        D.btnTarotStart.disabled = !isReady;
+        D.btnTarotStart.classList.toggle('btn-primary', isReady);
+        D.btnTarotStart.classList.toggle('btn-outline', !isReady);
+    }
+
+    function buildSelectedCardsDescription() {
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        let html = `<div class="selected-cards-summary"><p><strong>${t.selected_cards_title}:</strong></p><ul>`;
+
+        selectedCards.forEach((cardId, index) => {
+            const key = cardFileNames[cardId];
+            const info = tarotCardNames[key] || {};
+            const baseName = key.replace(/^\d+_/, '').replace(/_/g, ' ');
+            const enName = info.en || baseName;
+            const localName = info[currentLangCode] || enName;
+
+            html += `<li>${index + 1}. ${enName} - ${localName}</li>`;
+        });
+
+        html += `</ul><hr style="margin:10px 0; border-color:#444;"></div>`;
+        return html;
+    }
+
+    async function startAnalysis(type) {
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        let creditCost = (type === 'tarot') ? tarotCreditCost() : DREAM_CREDIT_COST;
+
+        if (type === 'dream') {
+            if (!D.dreamInput.value.trim()) {
+                alert(t.error_empty);
+                return;
+            }
+        } else {
+            if (!D.tarotQuestion.value.trim()) {
+                alert(t.error_tarot_empty);
+                return;
+            }
+            if (selectedCards.length !== requiredCards) {
+                alert(t.error_card_count.replace('%N', requiredCards));
+                return;
+            }
+        }
+
+        if (credits < creditCost) {
+            document.getElementById('modal-paywall').classList.remove('hidden');
+            return;
+        }
+        // Fiókos módban a levonás szerveroldalon, elemzés előtt történik.
+        let serverSpent = false;
+        if (accountMode && accountUser) {
+            const spendType = type === 'dream' ? 'dream' : (D.spreadSelect.value === 'celtic' ? 'tarot_celtic' : 'tarot3');
+            const spendRes = await apiCall('spend', {type: spendType});
+            if (!spendRes || spendRes.error) {
+                if (spendRes && typeof spendRes.credits === 'number') { credits = spendRes.credits; renderCredits(); }
+                document.getElementById('modal-paywall').classList.remove('hidden');
+                return;
+            }
+            credits = spendRes.credits; serverSpent = true; renderCredits();
+        }
+
+        if (type === 'dream') {
+            D.inputSection.classList.add('hidden');
+        } else {
+            const tarotSetup = document.getElementById('tarot-setup');
+            if (tarotSetup) tarotSetup.classList.add('hidden');
+            D.cardSelection.classList.add('hidden');
+            D.btnTarotStart.classList.add('hidden');
+        }
+
+        const loadingArea = document.getElementById(`section-loading-${type}`);
+        loadingArea.classList.remove('hidden');
+
+        const loadingElement = (type === 'dream') ? document.getElementById('loadingTextDream') : document.getElementById('loadingTextTarot');
+        const msgs = t['loading-messages'];
+        let msgIdx = 0;
+        let interval = setInterval(() => {
+            loadingElement.innerText = msgs[msgIdx++ % msgs.length] || "...";
+        }, 1500);
+
+        try {
+            const langObj = languages.find(l => l.code === currentLangCode) || languages.find(l => l.code === 'en');
+            const langName = langObj ? langObj.name : 'English';
+            let prompt, imageUrl, sysInstruction;
+
+            if (type === 'dream') {
+                const dreamText = D.dreamInput.value.trim();
+                prompt = `User's dream:\n"${dreamText}"\n\nProvide a Jungian-style dream analysis in ${langName}.`;
+                imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(dreamText + " mystic dream style dark fantasy, cinematic, high detail")}?nologo=true`;
+                sysInstruction = (t.tarot_prompt_instruction_dream || uiTranslations['en'].tarot_prompt_instruction_dream)
+                    .replace('{LANG}', langName);
+            } else {
+                prompt = createTarotPrompt(D.tarotQuestion.value, requiredCards);
+                const cardListParam = selectedCards
+                    .map(id => cardFileNames[id].replace(/_/g, ' '))
+                    .join(', ');
+                imageUrl = `https://pollinations.ai/prompt/Tarot spread visualization of ${encodeURIComponent(cardListParam)} cards, surreal, dark mystic background, artistic, 8k --nologo=true&width=800&height=450`;
+                sysInstruction = (t.tarot_prompt_instruction_tarot || uiTranslations['en'].tarot_prompt_instruction_tarot)
+                    .replace('{LANG}', langName);
+            }
+
+            const html = sanitizeHtml(await aiText(sysInstruction, prompt));
+
+            clearInterval(interval);
+
+            if (!serverSpent) {
+                credits -= creditCost;
+                localStorage.setItem('somni_credits', credits);
+                renderCredits();
+            }
+
+            D.resultImage.onerror = function(){ this.onerror = null; this.src = 'giphy.gif'; };
+            D.resultImage.src = imageUrl;
+            D.resultImage.alt = (type === 'tarot') ? t.tarot_img_desc : t.dream_img_desc;
+
+            if (type === 'tarot') {
+                const cardsHtml = buildSelectedCardsDescription();
+                D.resultText.innerHTML = cardsHtml + html;
+            } else {
+                D.resultText.innerHTML = html;
+            }
+
+            D.reportType.innerText = (type === 'tarot') ? t.report_type_tarot : t.report_type_dream;
+
+            const btnNew = document.getElementById('btn_new');
+            if (type === 'tarot') {
+                btnNew.innerText = t.btn_new_tarot || t.btn_new;
+            } else {
+                btnNew.innerText = t.btn_new;
+            }
+
+            lastResult = {type: type, title: (type === 'dream' ? D.dreamInput.value.trim().slice(0,120) : D.tarotQuestion.value.trim().slice(0,120)),
+                cards: type === 'tarot' ? selectedCards.map(id => cardFileNames[id]) : [], html: html};
+            saveDiaryEntry(type, lastResult.title, html);
+            loadingArea.classList.add('hidden');
+            D.resultSection.classList.remove('hidden');
+
+        } catch(e) {
+            clearInterval(interval);
+            console.error('AI request failed:', e);
+            alert(t.api_error_msg);
+            loadingArea.classList.add('hidden');
+            D.resultSection.classList.add('hidden');
+        }
+    }
+
+    function createTarotPrompt(question, numCards) {
+        const spreadType = D.spreadSelect.value;
+        let prompt = `User Question: "${question}"\n\nChosen Spread: ${spreadType}\n\nSelected Cards:\n`;
+        let positionNames = [];
+
+        if (spreadType === '3card') {
+            positionNames = [
+                '1. Múlt (Past)',
+                '2. Jelen (Present)',
+                '3. Jövő (Future)'
+            ];
+        } else if (spreadType === 'celtic') {
+            positionNames = [
+                '1. Jelen (Current Situation)',
+                '2. Akadály (Obstacle)',
+                '3. Tudatos Cél (Goal)',
+                '4. Tudatalatti Alap (Foundation)',
+                '5. Múlt (Past Influence)',
+                '6. Jövő (Upcoming)',
+                '7. Önszemlélet (Self-View)',
+                '8. Környezet (External Influence)',
+                '9. Remény/Félelem (Hopes/Fears)',
+                '10. Végeredmény (Outcome)'
+            ];
+        } else if (spreadType === 'decision') {
+            positionNames = [
+                '1. Opció A (Út) / Option A (Path)',
+                '2. Opció B (Út) / Option B (Path)',
+                '3. Tanács/Döntés (Advice)'
+            ];
+        }
+
+        selectedCards.forEach((cardId, index) => {
+            const cardName = cardFileNames[cardId].replace(/_/g, ' ');
+            const position = positionNames[index] || `Pozíció ${index + 1}`;
+            prompt += `- Position: ${position}: ${cardName}\n`;
+        });
+
+        return prompt;
+    }
+
+    function generateQRCode(canvas, url) {
+        if (typeof qrcode === 'undefined' || !canvas) return;
+
+        try {
+            const content = url || window.location.href;
+            const qr = qrcode(4, 'M');
+            qr.addData(content);
+            qr.make();
+
+            const cellsize = 4;
+            const margin = 10;
+            const size = qr.getModuleCount() * cellsize + 2 * margin;
+
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < qr.getModuleCount(); r++) {
+                for (let c = 0; c < qr.getModuleCount(); c++) {
+                    if (qr.isDark(r, c)) {
+                        ctx.fillRect(c * cellsize + margin, r * cellsize + margin, cellsize, cellsize);
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('QR generation error:', e);
+        }
+    }
+
+    function resetUI(activeTabName) {
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        document.getElementById('btn_new').innerText = t.btn_new;
+
+        D.dreamInput.value = '';
+        D.tarotQuestion.value = '';
+        D.resultSection.classList.add('hidden');
+
+        D.loadingDream.classList.add('hidden');
+        D.loadingTarot.classList.add('hidden');
+        D.inputSection.classList.remove('hidden');
+        const tarotSetup = document.getElementById('tarot-setup');
+        if (tarotSetup) tarotSetup.classList.remove('hidden');
+        D.cardSelection.classList.remove('hidden');
+        D.btnTarotStart.classList.remove('hidden');
+
+        selectedCards = [];
+        document.querySelectorAll('.card-slot').forEach(card => {
+            card.classList.remove('selected');
+            const inner = card.querySelector('.card-inner');
+            if (inner) inner.classList.remove('flipped');
+        });
+        checkTarotButton();
+
+        if (!activeTabName) {
+            const activeTabButton = document.querySelector('.tab-button.active');
+            if (activeTabButton) {
+                const tabName = activeTabButton.getAttribute('onclick').match(/'(.*?)'/)[1];
+                document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+                activeTabName = tabName;
+            }
+        }
+
+        if (activeTabName === 'tarot') {
+            loadCards(); // CHANGED – új jóslatkor kártyák újra megkeverése
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('modal-paywall').classList.add('hidden');
+    }
+
+    function copyToClipboard() {
+        const txt = D.resultText.innerText.trim() +
+            "\n\n— Generated with SomniVizyo: https://somnivizyo.giraffeland.hu/";
+        navigator.clipboard.writeText(txt).then(() => {
+            const btn = document.getElementById('btn_copy');
+            const orig = btn.innerHTML;
+            btn.innerText = "OK!";
+            setTimeout(() => btn.innerHTML = orig, 2000);
+        });
+    }
+
+    function printResult() {
+        generateQRCode(D.qrCanvas, window.location.href);
+        window.print();
+    }
+
+    function getShareData() { // CHANGED
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        const url = "https://somnivizyo.giraffeland.hu/"; // CHANGED – végleges domain
+        const text = `${t.share_text || ''} ${url}`.trim();
+        const title = t.share_title || "SomniVizyo";
+        return { url, text, title };
+    }
+
+    function shareAppForCredits() { // CHANGED
+        const shareModal = document.getElementById('modal-share');
+        if (shareModal) {
+            shareModal.classList.remove('hidden');
+        }
+    }
+
+    function closeShareModal() { // CHANGED
+        const shareModal = document.getElementById('modal-share');
+        if (shareModal) shareModal.classList.add('hidden');
+    }
+
+    function openShareWindow(url) { // CHANGED
+        window.open(url, '_blank', 'noopener');
+    }
+
+    function shareTo(target) { // CHANGED
+        const { url, text, title } = getShareData();
+        let shareUrl = "";
+
+        switch (target) {
+            case 'facebook':
+                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                break;
+            case 'x':
+                shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+                break;
+            case 'whatsapp':
+                shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                break;
+            case 'telegram':
+                shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+                break;
+            case 'reddit':
+                shareUrl = `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`;
+                break;
+            case 'email':
+                shareUrl = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`;
+                break;
+            default:
+                return;
+        }
+        openShareWindow(shareUrl);
+    }
+
+    async function shareCopy() { // CHANGED
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        const { text } = getShareData();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                alert(t.share_copied || "Share text copied to clipboard.");
+            } catch (e) {
+                console.error("Clipboard copy failed", e);
+                alert(text);
+            }
+        } else {
+            alert(text);
+        }
+    }
+
+    async function shareNative() { // CHANGED
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        const { url, text, title } = getShareData();
+        if (navigator.share) {
+            try {
+                await navigator.share({ title, text, url });
+            } catch (e) {
+                console.error("Native share cancelled or failed", e);
+            }
+        } else {
+            await shareCopy();
+        }
+    }
+
+    async function confirmShareCredits() {
+        const t = uiTranslations[currentLangCode] || uiTranslations['en'];
+        if (accountMode && accountUser) {
+            const res = await apiCall('share_bonus', {});
+            if (res && !res.error) {
+                credits = res.credits; accountUser.credits = res.credits; accountUser.share_bonus_claimed = true; renderCredits();
+                alert(t.share_thanks || `+${SHARE_BONUS_CREDITS} kredit jóváírva.`);
+            } else {
+                alert('A megosztási bónuszt már igénybe vetted ezzel a fiókkal.');
+            }
+        } else if (localStorage.getItem('somni_share_bonus_claimed')) {
+            alert('A megosztási bónuszt már igénybe vetted ezen az eszközön.');
+        } else {
+            localStorage.setItem('somni_share_bonus_claimed', '1');
+            credits += SHARE_BONUS_CREDITS;
+            localStorage.setItem('somni_credits', credits);
+            renderCredits();
+            alert(t.share_thanks || `+${SHARE_BONUS_CREDITS} kredit jóváírva.`);
+        }
+        closeShareModal();
+        closeModal();
+    }
+
+
+    // ===== Fiókos mód (api.php) + vendég tartalék =====
+    let accountMode = false;   // true, ha az api.php elérhető
+    let accountUser = null;    // {id,email,credits,share_bonus_claimed}
+    let lastResult = null;
+
+    async function apiCall(action, body) {
+        try {
+            const res = await fetch('api.php?action=' + encodeURIComponent(action), {
+                method: body === undefined ? 'GET' : 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: body === undefined ? undefined : JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => null);
+            if (!data) return null;
+            if (!res.ok && !data.error) data.error = 'http_' + res.status;
+            return data;
+        } catch (e) { return null; }
+    }
+
+    async function initAccount() {
+        const me = await apiCall('me');
+        if (me && me.api) {
+            accountMode = true;
+            accountUser = me.user || null;
+        } else {
+            accountMode = false; accountUser = null; // statikus futtatás: localStorage mód
+        }
+        renderAccount();
+        updateCreditDisplay();
+        refreshStripeLinks();
+        loadDiary();
+    }
+
+    function renderAccount() {
+        const label = document.getElementById('accountLabel');
+        const btnAuth = document.getElementById('btnAuth');
+        const btnLogout = document.getElementById('btnLogout');
+        if (!accountMode) {
+            label.innerText = 'Vendég mód';
+            btnAuth.classList.add('hidden'); btnLogout.classList.add('hidden');
+            return;
+        }
+        if (accountUser) {
+            label.innerText = accountUser.email;
+            btnAuth.classList.add('hidden'); btnLogout.classList.remove('hidden');
+        } else {
+            label.innerText = '';
+            btnAuth.classList.remove('hidden'); btnLogout.classList.add('hidden');
+        }
+    }
+
+    function openAuth(){ document.getElementById('modal-auth').classList.remove('hidden'); }
+    function closeAuth(){ document.getElementById('modal-auth').classList.add('hidden'); }
+
+    async function doLogin(){ await authSubmit('login'); }
+    async function doRegister(){ await authSubmit('register'); }
+    async function authSubmit(action) {
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const err = document.getElementById('authError');
+        const res = await apiCall(action, {email: email, password: password});
+        if (res && res.user) {
+            accountUser = res.user; err.innerText = '';
+            closeAuth(); renderAccount(); updateCreditDisplay(); refreshStripeLinks(); loadDiary();
+        } else {
+            const msgs = {invalid_email:'Érvénytelen e-mail cím.', password_too_short:'A jelszó legalább 8 karakter legyen.',
+                email_taken:'Ez az e-mail már regisztrálva van, lépj be.', invalid_credentials:'Hibás e-mail vagy jelszó.'};
+            err.innerText = (res && msgs[res.error]) || 'Sikertelen művelet, próbáld újra.';
+        }
+    }
+
+    async function doLogout() {
+        await apiCall('logout', {});
+        accountUser = null; renderAccount(); updateCreditDisplay(); refreshStripeLinks(); loadDiary();
+    }
+
+    // ===== AI szöveg: Pollinations -> LLM7 -> Kilo Gateway (mind keyless) =====
+    async function fetchWithTimeout(url, options, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms || 25000);
+        try { return await fetch(url, Object.assign({}, options, {signal: ctrl.signal})); }
+        finally { clearTimeout(timer); }
+    }
+
+    async function aiText(sysInstruction, prompt) {
+        const messages = [{role:'system', content:sysInstruction}, {role:'user', content:prompt}];
+        const providers = [
+            { name:'pollinations', url:'https://text.pollinations.ai/', headers:{'Content-Type':'application/json'},
+              body:{messages:messages, model:'openai', seed:Math.floor(Math.random()*1000)},
+              parse: async res => (await res.text()).trim() },
+            { name:'llm7', url:'https://api.llm7.io/v1/chat/completions',
+              headers:{'Content-Type':'application/json','Authorization':'Bearer unused'},
+              body:{messages:messages, model:'gpt-oss'},
+              parse: async res => { const d = await res.json(); return (d.choices && d.choices[0] && d.choices[0].message.content || '').trim(); } },
+            { name:'kilo', url:'https://ai-gateway.kilo.ai/api/v1/chat/completions',
+              headers:{'Content-Type':'application/json'},
+              body:{messages:messages, model:'nvidia/nemotron-3-nano-30b-a3b:free'},
+              parse: async res => { const d = await res.json(); return (d.choices && d.choices[0] && d.choices[0].message.content || '').trim(); } }
+        ];
+        let lastError = null;
+        for (const provider of providers) {
+            try {
+                const res = await fetchWithTimeout(provider.url, {method:'POST', mode:'cors', headers:provider.headers, body:JSON.stringify(provider.body)}, 25000);
+                if (!res.ok) throw new Error(provider.name + ' HTTP ' + res.status);
+                const text = await provider.parse(res);
+                if (text) return text;
+                throw new Error(provider.name + ' üres válasz');
+            } catch (e) { lastError = e; console.warn('AI szolgáltató hibázott:', provider.name, e); }
+        }
+        throw lastError || new Error('Minden AI szolgáltató elérhetetlen');
+    }
+
+    // ===== XSS-tisztítás: csak p, br, strong, em, ul, ol, li, attribútum nélkül =====
+    function sanitizeHtml(html) {
+        const allowed = ['P','BR','STRONG','EM','UL','OL','LI'];
+        const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+        (function walk(node) {
+            Array.from(node.childNodes).forEach(child => {
+                if (child.nodeType === 1) {
+                    if (!allowed.includes(child.tagName)) {
+                        child.replaceWith(document.createTextNode(child.textContent));
+                    } else {
+                        Array.from(child.attributes).forEach(a => child.removeAttribute(a.name));
+                        walk(child);
+                    }
+                }
+            });
+        })(doc.body);
+        // Ha a modell sima szöveget adott, bekezdésekre bontjuk.
+        if (!/<(p|ul|ol|li|br)[\s>]/i.test(doc.body.innerHTML)) {
+            return doc.body.textContent.split(/\n{2,}/).map(par =>
+                '<p>' + par.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</p>').join('');
+        }
+        return doc.body.innerHTML;
+    }
+
+    // ===== Álomnapló =====
+    async function saveDiaryEntry(type, title, html) {
+        const entry = {type:type, title:title || '', content:html, created_at:new Date().toISOString()};
+        if (accountMode && accountUser) {
+            await apiCall('diary_add', {type:type, title:entry.title, content:html});
+        } else {
+            const list = JSON.parse(localStorage.getItem('somni_diary') || '[]');
+            list.unshift(entry);
+            localStorage.setItem('somni_diary', JSON.stringify(list.slice(0,100)));
+        }
+        loadDiary();
+    }
+
+    async function loadDiary() {
+        const box = document.getElementById('diaryList');
+        if (!box) return;
+        let entries = [];
+        if (accountMode && accountUser) {
+            const res = await apiCall('diary_list');
+            entries = (res && res.entries) || [];
+        } else {
+            try { entries = JSON.parse(localStorage.getItem('somni_diary') || '[]'); } catch(e) { entries = []; }
+        }
+        if (!entries.length) { box.innerHTML = '<p style="color:#888">Még nincs bejegyzés. Kérj egy álomfejtést vagy Tarot-elemzést!</p>'; return; }
+        box.innerHTML = '';
+        entries.forEach(entry => {
+            const div = document.createElement('div');
+            div.className = 'diary-entry';
+            const date = (entry.created_at || '').slice(0,16).replace('T',' ');
+            div.innerHTML = '<strong></strong> <small></small><div class="diary-body hidden" style="margin-top:8px"></div>';
+            div.querySelector('strong').innerText = (entry.type === 'tarot' ? '🔮 ' : '🌙 ') + (entry.title || 'Elemzés');
+            div.querySelector('small').innerText = date;
+            div.querySelector('.diary-body').innerHTML = sanitizeHtml(entry.content);
+            div.onclick = () => div.querySelector('.diary-body').classList.toggle('hidden');
+            box.appendChild(div);
+        });
+    }
+
+    // ===== Napi Tarot-lap (ingyen, dátum alapján determinisztikus) =====
+    const dailyMeanings = {
+        '0_the_magician':'A Mágus: ma minden eszköz a kezedben van – kezdj bele abba, amit halogatsz.',
+        '10_the_hanged_man':'Az Akasztott Ember: nézd a helyzetet fordított szemszögből, a türelem ma többet ér a sietségnél.',
+        '11_justice':'Az Igazságosság: őszinte mérlegelés napja; a döntéseid következményei tisztán látszanak.',
+        '12_wheel_of_fortune':'A Szerencsekerék: fordulat közeleg – maradj nyitott a váratlan lehetőségre.',
+        '13_the_hermit':'A Remete: vonulj vissza egy kicsit, a válasz ma belülről érkezik.',
+        '14_strength':'Az Erő: szelíd kitartással többre mész, mint erőszakkal.',
+        '15_the_chariot':'A Diadalszekér: irányíts határozottan, a lendület ma neked dolgozik.',
+        '16_the_lovers':'A Szeretők: szívből jövő választás elé kerülsz; hallgass a belső hangodra.',
+        '17_the_hierophant':'A Főpap: kérj tanácsot tapasztaltabb embertől, vagy kövesd a bevált utat.',
+        '18_the_emperor':'A Császár: rend és struktúra – ma a fegyelem hozza meg a gyümölcsét.',
+        '19_the_empress':'A Császárnő: bőség és gondoskodás napja, alkoss és táplálj.',
+        '1_the_world':'A Világ: egy ciklus lezárul, ünnepeld meg, amit elértél.',
+        '20_the_high_priestess':'A Főpapnő: az intuíciód ma különösen éles – bízz benne.',
+        '21_the_fool':'A Bolond: ugorj fejest az újba, a kezdők szerencséje veled van.',
+        '2_judgement':'Az Ítélet: ébredés és új esély – bocsáss meg magadnak és lépj tovább.',
+        '3_the_sun':'A Nap: öröm, siker és tisztánlátás – ragyogj bátran.',
+        '4_the_moon':'A Hold: nem minden az, aminek látszik; figyelj az álmaidra.',
+        '5_the_star':'A Csillag: remény és gyógyulás – jó irányba tartasz.',
+        '6_the_tower':'A Torony: hirtelen változás tisztítja a levegőt; engedd el, ami nem tart.',
+        '7_the_devil':'Az Ördög: nézz szembe egy rossz szokással – ma meglazíthatod a láncot.',
+        '8_temperance':'A Mértékletesség: egyensúly és türelem – keverd bölcsen az arányokat.',
+        '9_death':'A Halál: lezárás és újjászületés – valami véget ér, hogy helyet adjon az újnak.'
+    };
+    function dailyCardKey() {
+        const now = new Date();
+        const seed = now.getFullYear()*372 + (now.getMonth()+1)*31 + now.getDate();
+        return cardFileNames[seed % cardFileNames.length];
+    }
+    function initDailyCard() {
+        const today = new Date().toISOString().slice(0,10);
+        if (localStorage.getItem('somni_daily_date') === today) revealDailyCard(true);
+    }
+    function revealDailyCard(already) {
+        const key = dailyCardKey();
+        document.getElementById('dailyCardImg').src = CARD_ASSET_PATH + key + '.png';
+        document.getElementById('dailyCardText').innerText = dailyMeanings[key] || key;
+        document.getElementById('btnDaily').classList.add('hidden');
+        if (!already) localStorage.setItem('somni_daily_date', new Date().toISOString().slice(0,10));
+    }
+
+    // ===== Eredmény megosztása képként (canvas) =====
+    async function shareResultImage() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 1350;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0,0,0,1350);
+        grad.addColorStop(0,'#2d1b4e'); grad.addColorStop(1,'#07040f');
+        ctx.fillStyle = grad; ctx.fillRect(0,0,1080,1350);
+        ctx.fillStyle = '#C5A059'; ctx.textAlign = 'center';
+        ctx.font = 'bold 72px Cinzel, serif';
+        ctx.fillText('SOMNIVIZYO', 540, 130);
+        ctx.font = '34px Quicksand, sans-serif'; ctx.fillStyle = '#e0e0e0';
+        const isTarot = lastResult && lastResult.type === 'tarot';
+        ctx.fillText(isTarot ? 'Tarot elemzésem' : 'Álomfejtésem', 540, 200);
+        // Kártyaképek vagy álomrészlet
+        if (isTarot && lastResult.cards.length) {
+            const cards = lastResult.cards.slice(0,5);
+            const w = Math.min(190, 900/cards.length), h = w*1.7;
+            let x = 540 - (cards.length*w + (cards.length-1)*16)/2;
+            for (const key of cards) {
+                await new Promise(resolve => {
+                    const img = new Image();
+                    img.onload = () => { ctx.drawImage(img, x, 260, w, h); resolve(); };
+                    img.onerror = () => resolve();
+                    img.src = CARD_ASSET_PATH + key + '.png';
+                });
+                x += w + 16;
+            }
+        }
+        ctx.fillStyle = '#e0e0e0'; ctx.font = '32px Quicksand, sans-serif'; ctx.textAlign = 'left';
+        const plain = (D.resultText.innerText || '').replace(/\s+/g,' ').slice(0, 520);
+        wrapText(ctx, plain, 90, isTarot ? 660 : 300, 900, 44, 11);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#C5A059'; ctx.font = 'bold 36px Quicksand, sans-serif';
+        ctx.fillText('somnivizyo.giraffeland.hu', 540, 1270);
+        canvas.toBlob(async blob => {
+            const file = new File([blob], 'somnivizyo-eredmeny.png', {type:'image/png'});
+            if (navigator.canShare && navigator.canShare({files:[file]})) {
+                try { await navigator.share({files:[file], title:'SomniVizyo', text:'Nézd meg az elemzésemet: https://somnivizyo.giraffeland.hu/'}); return; } catch(e) {}
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'somnivizyo-eredmeny.png'; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }, 'image/png');
+    }
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const words = text.split(' '); let line = '', lines = 0;
+        for (const word of words) {
+            const test = line ? line + ' ' + word : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, y); y += lineHeight; lines++;
+                if (lines >= maxLines) return;
+                line = word;
+            } else line = test;
+        }
+        if (line && lines < maxLines) ctx.fillText(line, x, y);
+    }
+
+    function initCanvas() {
+        const c = document.getElementById('fogCanvas');
+        if(!c) return;
+        const x = c.getContext('2d');
+        let w, h, p;
+
+        const resize = () => {
+            w = c.width = window.innerWidth;
+            h = c.height = window.innerHeight;
+            c.width = w; c.height = h;
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        p = Array(25).fill().map(() => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -Math.random() * 0.5
+        }));
+
+        function loop() {
+            x.clearRect(0, 0, w, h);
+            p.forEach(e => {
+                e.x += e.vx;
+                e.y += e.vy;
+                if(e.y < 0) e.y = h;
+                if(e.x > w || e.x < 0) e.x = Math.random() * w;
+
+                const g = x.createRadialGradient(e.x, e.y, 0, e.x, e.y, 80);
+                g.addColorStop(0, 'rgba(80, 80, 100, 0.2)');
+                g.addColorStop(1, 'rgba(80, 80, 100, 0)');
+                x.fillStyle = g;
+                x.beginPath();
+                x.arc(e.x, e.y, 80, 0, Math.PI*2);
+                x.fill();
+            });
+            requestAnimationFrame(loop);
+        }
+        loop();
+    }
+</script>
+
+</body>
+</html>

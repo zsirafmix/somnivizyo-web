@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adatvédelmi tájékoztató – SomniVizyo</title>
+<meta name="description" content="A SomniVizyo adatvédelmi tájékoztatója: milyen adatokat kezelünk, külső AI-szolgáltatók (Pollinations, LLM7, Kilo Gateway) és Stripe fizetés.">
+<link rel="canonical" href="https://somnivizyo.giraffeland.hu/privacy.html">
+<style>body{background:radial-gradient(ellipse at 50% -10%,#3b2566 0%,#1a1033 45%,#07040f 100%);color:#e0e0e0;font-family:Arial,sans-serif;margin:0;padding:24px;line-height:1.65}main{max-width:760px;margin:0 auto}h1,h2{color:#C5A059}a{color:#c9a86a}footer{margin-top:36px;color:#888;font-size:13px}</style>
+</head><body><main>
+<h1>Adatvédelmi tájékoztató</h1>
+<p><em>Hatályos: 2026. december 14-től. Ez a tájékoztató a SomniVizyo (somnivizyo.giraffeland.hu) szolgáltatás adatkezelését írja le. Az üzemeltető elérhetősége a szolgáltatás oldalán található kapcsolati címen érhető el.</em></p>
+
+<h2>1. Milyen adatokat kezelünk?</h2>
+<ul>
+<li><strong>Fiókadatok</strong> (csak regisztráció esetén): e-mail cím és titkosított (hashelt) jelszó, kreditegyenleg.</li>
+<li><strong>Álomnapló</strong>: a fiókodhoz mentett elemzések szövege és dátuma. Vendég módban a napló és a kreditek kizárólag a böngésződ helyi tárhelyén (localStorage) tárolódnak, hozzánk nem kerülnek.</li>
+<li><strong>Elemzésre beküldött szöveg</strong>: az álomleírásod vagy Tarot-kérdésed az elemzés elkészítéséhez külső AI-szolgáltatóhoz kerül (lásd 2. pont).</li>
+<li><strong>Technikai adatok</strong>: a tárhelyszolgáltató naplózhatja az IP-címet és a böngésző adatait a működés és biztonság érdekében.</li>
+</ul>
+
+<h2>2. Külső AI-szolgáltatók</h2>
+<p>Az elemzések szövegét és illusztrációját külső, kulcs nélküli AI-szolgáltatók készítik. A beküldött álomleírás/kérdés az alábbi szolgáltatók valamelyikéhez kerül továbbításra, ebben a sorrendben próbálva őket:</p>
+<ul>
+<li><strong>Pollinations</strong> (text.pollinations.ai, image.pollinations.ai) – elsődleges szöveg- és képgenerálás;</li>
+<li><strong>LLM7</strong> (api.llm7.io) – tartalék szöveggenerálás;</li>
+<li><strong>Kilo Gateway</strong> (ai-gateway.kilo.ai) – második tartalék szöveggenerálás.</li>
+</ul>
+<p>Ezek a szolgáltatók saját adatkezelési szabályaik szerint kezelik a továbbított szöveget. <strong>Ne írj az álomleírásba személyazonosításra alkalmas vagy különösen érzékeny adatot</strong> (név, cím, egészségügyi adat), mert azt az AI-szolgáltató megkapja.</p>
+
+<h2>3. Fizetés (Stripe)</h2>
+<p>A kreditvásárlás a Stripe fizetési oldalán történik. A bankkártyaadatokat kizárólag a Stripe kezeli, hozzánk nem jutnak el. A sikeres fizetésről a Stripe értesítést (webhookot) küld, amely alapján a krediteket a fiókodhoz írjuk jóvá.</p>
+
+<h2>4. Sütik és helyi tárhely</h2>
+<p>Bejelentkezés esetén munkamenet-sütit (session cookie) használunk a belépés fenntartásához. Vendég módban a krediteket, a napi lap állapotát és az álomnaplót a böngésző localStorage tárhelye őrzi; ezeket a böngésződ adatainak törlésével bármikor eltávolíthatod.</p>
+
+<h2>5. Adatmegőrzés és jogaid</h2>
+<p>A fiókadatokat és az álomnaplót a fiók törléséig őrizzük. Kérheted adataid megismerését, helyesbítését, törlését és az adatkezelés korlátozását az üzemeltető kapcsolati címén. Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH) fordulhatsz.</p>
+
+<h2>6. Gyermekek</h2>
+<p>A szolgáltatás 16 éven aluliak számára nem készült; kérjük, 16 év alatt ne regisztrálj.</p>
+
+<footer><a href="./">SomniVizyo főoldal</a> · <a href="terms.html">ÁSZF</a></footer>
+</main></body></html>
