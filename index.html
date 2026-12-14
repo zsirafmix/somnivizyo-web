@@ -18,567 +18,171 @@
     <meta name="twitter:image" content="https://somnivizyo.giraffeland.hu/cards/3_the_sun.png">
     <link rel="icon" href="favicon.ico">
 
-    <!-- Betűtípusok és Ikonok -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- QR KÓD GENERÁTOR -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.0.0/qrcode.js"></script>
 
     <style>
-        :root {
-            --glass-bg: rgba(15, 12, 21, 0.85);
-            --gold: #C5A059;
-            --purple: #2d1b4e;
-            --text: #e0e0e0;
+        /* SomniVizyo — éjszakai napló / obszervatóriumi jegyzőkönyv.
+           Monokróm tinta + törtfehér, egyetlen okker akcentus.
+           Nincs gradient, glow, üveghatás vagy emoji ikon. Lásd docs/design.md. */
+        :root{
+            --ink:#111110; --ink-2:#171714; --ink-3:#1e1e1a;
+            --paper:#ece7db; --paper-dim:#a49d8d; --paper-faint:#6f6a5e;
+            --line:#33322b; --line-soft:#26251f;
+            --ochre:#c2a15c;
+            --serif:'Fraunces',Georgia,serif; --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
         }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+        #fogCanvas{display:none}
+        ::selection{background:var(--ochre);color:var(--ink)}
+        .hidden{display:none!important}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        .container{max-width:920px;margin:0 auto;padding:56px 28px 72px}
 
-        body {
-            background-image: url('background.jpg'), radial-gradient(ellipse at 50% -10%, #3b2566 0%, #1a1033 45%, #07040f 100%);
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: var(--text);
-            font-family: 'Quicksand', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
+        /* Fejléc — újság-masthead */
+        header{border-top:3px double var(--paper);border-bottom:1px solid var(--line);padding:26px 0 20px;margin-bottom:0}
+        .masthead-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:22px}
+        .masthead-meta .moon{color:var(--ochre);letter-spacing:.35em}
+        h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,9vw,84px);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+        h1 span{font-style:italic;font-weight:400;text-transform:none;color:var(--ochre)}
+        .controls{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line-soft)}
+        select{background:transparent;color:var(--paper);border:none;border-bottom:1px solid var(--line);padding:6px 2px;font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;max-width:200px;border-radius:0}
+        select option{background:var(--ink-2);color:var(--paper)}
+        select:focus{outline:none;border-bottom-color:var(--ochre)}
+        .credits{margin-left:auto;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim);white-space:nowrap}
+        .credits #creditDisplay{font-family:var(--serif);font-size:22px;color:var(--paper);letter-spacing:0;vertical-align:-3px;margin-left:6px}
+        .account-bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+        .account-bar button{background:none;border:none;border-bottom:1px solid var(--line);color:var(--paper-dim);font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:6px 0;cursor:pointer}
+        .account-bar button:hover{color:var(--paper);border-bottom-color:var(--ochre)}
+        #accountLabel{font-size:13px;color:var(--paper-dim)}
+
+        /* Fülek — számozott tartalomjegyzék */
+        .tab-menu{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:0;counter-reset:tab}
+        .tab-button{counter-increment:tab;background:none;border:none;border-right:1px solid var(--line-soft);color:var(--paper-faint);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;padding:18px 26px 16px 0;margin-right:26px;cursor:pointer;transition:color .25s}
+        .tab-button::before{content:"0" counter(tab) "  ";font-family:var(--serif);font-style:italic;font-size:14px;letter-spacing:0;color:var(--paper-faint)}
+        .tab-button:hover{color:var(--paper)}
+        .tab-button.active{color:var(--paper);box-shadow:inset 0 -2px 0 var(--ochre)}
+        .tab-button.active::before{color:var(--ochre)}
+        .tab-content{padding:44px 0 8px;animation:fade .5s ease both}
+        @keyframes fade{from{opacity:0}to{opacity:1}}
+
+        label{display:block;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:14px}
+        textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:6px 0 18px;font-family:var(--serif);font-size:21px;font-weight:300;line-height:1.55;resize:vertical;min-height:120px;border-radius:0}
+        textarea::placeholder{color:var(--paper-faint);font-style:italic}
+        textarea:focus{outline:none;border-bottom-color:var(--ochre)}
+        .input-group select{width:100%;max-width:none;font-size:15px;text-transform:none;letter-spacing:.02em;padding:10px 0}
+        #spreadInfo{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--paper-dim);margin:34px 0 20px}
+        .credit-note{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);margin-top:14px}
+
+        /* Gombok — tömör, éles, invertáló */
+        .btn{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:17px 22px;margin-top:30px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);border-radius:0;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .25s,color .25s}
+        .btn:hover{background:var(--ink);color:var(--paper)}
+        .btn-outline{background:transparent;color:var(--paper);border-color:var(--line)}
+        .btn-outline:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+        .btn:disabled{opacity:.35;cursor:not-allowed}
+        .btn:disabled:hover{background:var(--paper);color:var(--ink)}
+        .action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:34px 0 0;border-top:1px solid var(--line)}
+        .action-grid .btn{margin-top:0;border:none;border-right:1px solid var(--line-soft);padding:16px 8px;font-size:11px}
+        .action-grid .btn:last-child{border-right:none}
+        #btn-new-container .btn{margin-top:0;border-top:none}
+
+        /* Betöltés — csendes jegyzőkönyv-sor */
+        .scan-wrapper{text-align:left;padding:30px 0}
+        .scan-wrapper h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;color:var(--paper);margin-bottom:18px}
+        .scan-wrapper img{display:none}
+        .scan-line-container{width:100%;height:1px;background:var(--line-soft);position:relative;overflow:hidden;margin-bottom:16px}
+        .scan-line{width:22%;height:100%;background:var(--ochre);position:absolute;animation:scan 2.4s infinite ease-in-out}
+        @keyframes scan{0%{left:-22%}100%{left:100%}}
+        .process-log-container{font-size:13px;letter-spacing:.06em;color:var(--paper-dim)}
+
+        /* Tarot-kártyák — nyomtatott táblák */
+        #card-selection{display:flex;flex-wrap:wrap;gap:14px;padding:26px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+        .card-slot{width:74px;height:126px;perspective:1000px;cursor:pointer;padding:5px;background:var(--ink-2);border:1px solid var(--line-soft);transition:border-color .25s,transform .35s}
+        .card-slot:hover{border-color:var(--paper-faint);transform:translateY(-3px)}
+        .card-slot.selected{border-color:var(--ochre);outline:1px solid var(--ochre);outline-offset:3px}
+        .card-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+        .card-inner.flipped{transform:rotateY(180deg)}
+        .card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+        .card-back{background-image:url('cards/card_back.png');background-size:cover;background-position:center;filter:saturate(.55) contrast(1.02)}
+        .card-front{transform:rotateY(180deg)}
+        .card-image{width:100%;height:100%;object-fit:cover;display:block}
+
+        /* Eredmény — szerkesztőségi cikk */
+        #section-result{padding:44px 0 8px;animation:fade .6s ease both}
+        .print-header{border-bottom:3px double var(--paper);padding-bottom:16px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+        .print-header h1{font-size:30px}
+        #report-type{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim)}
+        #qr-canvas{display:none}
+        #resultImage{width:100%;display:block;border:1px solid var(--line);padding:8px;background:var(--ink-2);margin-bottom:36px;min-height:200px;object-fit:cover}
+        .result-heading{font-family:var(--serif);font-weight:400;font-size:30px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+        #resultText{font-family:var(--serif);font-weight:300;font-size:19px;line-height:1.75;color:var(--paper);max-width:68ch}
+        #resultText p{margin-bottom:1.1em}
+        .selected-cards-summary{font-family:var(--sans);font-size:14px;color:var(--paper-dim);border-bottom:1px solid var(--line-soft);padding-bottom:18px;margin-bottom:24px}
+        .selected-cards-summary ul{list-style:none}
+        .selected-cards-summary li{padding:7px 0;border-bottom:1px dotted var(--line-soft)}
+
+        /* Panelek — számozott szekciók, ledger */
+        .panel{border-top:1px solid var(--line);padding:40px 0 8px;margin-top:56px}
+        .panel h3{font-family:var(--serif);font-weight:400;font-size:28px;margin-bottom:20px}
+        .panel h3::before{content:attr(data-num) " — ";font-style:italic;color:var(--ochre);font-size:20px}
+        .daily-flex{display:flex;gap:34px;align-items:flex-start;flex-wrap:wrap}
+        .daily-flex img{width:132px;padding:6px;background:var(--ink-2);border:1px solid var(--line);filter:saturate(.6)}
+        #dailyCardText{font-family:var(--serif);font-size:19px;font-weight:300;line-height:1.65;max-width:52ch}
+        .daily-flex .btn{width:auto;margin-top:22px}
+        #diaryHint{color:var(--paper-faint);font-size:13px;margin-bottom:10px}
+        .diary-entry{display:flex;justify-content:space-between;gap:20px;align-items:baseline;border-bottom:1px solid var(--line-soft);padding:15px 0;cursor:pointer;transition:color .2s}
+        .diary-entry:hover{color:var(--ochre)}
+        .diary-entry small{color:var(--paper-faint);font-size:12px;letter-spacing:.1em;white-space:nowrap}
+
+        footer{border-top:3px double var(--paper);margin-top:72px;padding-top:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);line-height:2.1}
+        footer a{color:var(--paper-dim);text-decoration:none;margin-right:26px}
+        footer a:hover{color:var(--ochre)}
+        footer p{text-transform:none;letter-spacing:.02em;font-size:13px}
+
+        /* Modalok — papírlap tintán */
+        .modal-overlay,.share-modal-overlay{position:fixed;inset:0;background:rgba(8,8,7,.88);display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
+        .modal-card,.share-modal-card{background:var(--ink-2);border:1px solid var(--line);border-top:3px double var(--paper);padding:38px 36px;max-width:430px;width:100%;text-align:left;animation:fade .35s ease both}
+        .modal-card h2,.share-modal-title{font-family:var(--serif);font-weight:400;font-size:30px;margin-bottom:14px}
+        .modal-card p,.share-modal-desc{color:var(--paper-dim);font-size:15px;line-height:1.65}
+        .auth-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:12px 0;margin:10px 0;font-family:var(--sans);font-size:16px;border-radius:0}
+        .auth-input:focus{outline:none;border-bottom-color:var(--ochre)}
+        .modal-card .btn{margin-top:18px}
+        .modal-close{background:none;border:none;color:var(--paper-faint);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;margin-top:20px;padding:0}
+        .modal-close:hover{color:var(--paper)}
+        #authError{color:#c96f5a;font-size:13px;min-height:18px}
+        .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:24px 0}
+        .share-btn-icon{background:transparent;border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:17px 10px;cursor:pointer;transition:background .2s,color .2s}
+        .share-btn-icon:hover{background:var(--paper);color:var(--ink)}
+        .share-actions-row{display:flex;flex-direction:column;gap:14px}
+        .share-confirm-btn{width:100%;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+        .share-confirm-btn:hover{background:transparent;color:var(--paper)}
+        .share-close-link{background:none;border:none;color:var(--paper-faint);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-align:left;padding:0}
+
+        @media (max-width:640px){
+            .container{padding:34px 20px 56px}
+            .credits{margin-left:0}
+            .action-grid{grid-template-columns:1fr}
+            .action-grid .btn{border-right:none;border-bottom:1px solid var(--line-soft)}
+            .daily-flex{gap:22px}
+            .modal-card,.share-modal-card{padding:30px 24px}
         }
-
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            z-index: -1;
-            pointer-events: none;
+        @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+        @media print{
+            @page{size:A4 portrait;margin:20mm}
+            body{background:#fff!important;color:#000!important}
+            #fogCanvas,.tab-menu,header,#section-input,#tab-dream,#tab-tarot,#modal-paywall,#modal-share,#modal-auth,.action-grid,#btn-new-container,.panel,footer{display:none!important}
+            .container{padding:0;max-width:100%}
+            #section-result{display:block!important}
+            #resultText{color:#000}
+            #resultImage{max-height:10cm;object-fit:contain;border:none;padding:0}
+            #qr-canvas{display:block!important;margin:10px 0;width:100px;height:100px}
         }
-
-        #fogCanvas {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-            opacity: 0.3;
-            pointer-events: none;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 800px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(197, 160, 89, 0.2);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-            position: relative;
-            z-index: 10;
-            margin: 20px 0;
-        }
-
-        /* Fejléc */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 28px;
-            margin: 0;
-            color: #fff;
-        }
-
-        h1 span { color: var(--gold); }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        select {
-            background: #000;
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            max-width: 180px;
-        }
-
-        .credits {
-            border: 1px solid #555;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            background: rgba(0,0,0,0.6);
-            white-space: nowrap;
-        }
-
-        /* Inputok */
-        label {
-            display: block;
-            color: var(--gold);
-            margin-bottom: 8px;
-            font-family: 'Cinzel', serif;
-            font-size: 14px;
-            letter-spacing: 1px;
-        }
-
-        textarea {
-            width: 100%;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid #444;
-            color: #fff;
-            padding: 15px;
-            border-radius: 8px;
-            font-family: 'Quicksand', sans-serif;
-            font-size: 16px;
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: var(--gold);
-            box-shadow: 0 0 10px rgba(197,160,89,0.2);
-        }
-
-        /* Gombok */
-        .btn {
-            width: 100%;
-            padding: 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Cinzel', serif;
-            font-weight: bold;
-            text-transform: uppercase;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            margin-top: 20px;
-            transition: 0.3s;
-            border: 1px solid var(--gold);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--purple) 0%, #1a0b2e 100%);
-            color: var(--gold);
-        }
-
-        .btn-primary:hover {
-            background: var(--gold);
-            color: #1a0b2e;
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid #666;
-            color: #ccc;
-            margin-top: 0;
-            font-size: 14px;
-            padding: 12px;
-        }
-
-        .btn-outline:hover {
-            border-color: #fff;
-            color: #fff;
-        }
-
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .action-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-            margin-top: 20px;
-        }
-
-        .hidden { display: none !important; }
-
-        /* Loading */
-        .scan-wrapper { text-align: center; }
-        .scan-line-container {
-            width: 100%;
-            height: 3px;
-            background: rgba(197, 160, 89, 0.1);
-            position: relative;
-            overflow: hidden;
-            margin: 15px auto;
-            border-radius: 2px;
-        }
-        .scan-line {
-            width: 30%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, var(--gold), var(--purple), transparent);
-            position: absolute;
-            animation: scan 1.8s infinite ease-in-out;
-            border-radius: 2px;
-        }
-        @keyframes scan {
-            0% { left: -30%; }
-            100% { left: 100%; }
-        }
-        .process-log-container {
-            color: #93c5fd;
-            font-size: 0.85rem;
-            height: 1.5em;
-        }
-
-        /* Kártyák */
-        #card-selection {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px;
-            border: 1px dashed #444;
-            border-radius: 10px;
-        }
-
-        .card-slot {
-            width: 70px;
-            height: 120px;
-            perspective: 1000px;
-            cursor: pointer;
-            transition: transform 0.3s;
-            margin: 4px;
-        }
-
-        .card-slot.selected {
-            border: 2px solid var(--gold);
-            box-shadow: 0 0 10px rgba(197, 160, 89, 0.8);
-            border-radius: 8px;
-        }
-
-        .card-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-        }
-
-        .card-inner.flipped {
-            transform: rotateY(180deg);
-        }
-
-        .card-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
-        }
-
-        .card-back {
-            background-image: url('cards/card_back.png');
-            background-size: cover;
-            border: 1px solid #C5A059;
-        }
-
-        .card-front {
-            background-color: #fff;
-            transform: rotateY(180deg);
-        }
-
-        .card-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-
-        .tab-menu {
-            display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #444;
-        }
-
-        .tab-button {
-            padding: 10px 20px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            color: #999;
-            font-weight: bold;
-            font-family: 'Cinzel', serif;
-            transition: 0.3s;
-        }
-
-        .tab-button.active {
-            color: var(--gold);
-            border-bottom: 2px solid var(--gold);
-            margin-bottom: -1px;
-        }
-
-        /* Eredmény */
-        #resultImage {
-            width: 100%;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border: 1px solid #333;
-            display: block;
-            min-height: 200px;
-            background: #111;
-        }
-
-        #resultText {
-            background: rgba(255,255,255,0.05);
-            padding: 20px;
-            border-radius: 8px;
-            line-height: 1.8;
-            font-size: 16px;
-            text-align: justify;
-            margin-bottom: 20px;
-        }
-
-        .print-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .selected-cards-summary {
-            margin-bottom: 15px;
-            font-size: 0.9rem;
-            color: #e5e7eb;
-        }
-        .selected-cards-summary ul {
-            margin: 6px 0 4px 18px;
-            padding: 0;
-        }
-        .selected-cards-summary li {
-            margin-bottom: 3px;
-        }
-
-        #qr-canvas {
-            display: none;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-
-        .modal-card {
-            background: var(--glass-bg);
-            border-radius: 16px;
-            padding: 24px 28px;
-            max-width: 360px;
-            width: calc(100% - 40px);
-            text-align: center;
-            border: 1px solid rgba(197,160,89,0.6);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
-        }
-
-        /* CHANGED: Megosztás modal stílusai */
-        .share-modal-overlay { /* CHANGED */
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10000;
-        }
-
-        .share-modal-card { /* CHANGED */
-            background: var(--glass-bg);
-            border-radius: 18px;
-            padding: 22px 20px;
-            max-width: 420px;
-            width: calc(100% - 32px);
-            border: 1px solid rgba(197,160,89,0.7);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
-            text-align: center;
-        }
-
-        .share-modal-title { /* CHANGED */
-            font-family: 'Cinzel', serif;
-            font-size: 18px;
-            margin-bottom: 8px;
-            color: #fff;
-        }
-
-        .share-modal-desc { /* CHANGED */
-            font-size: 14px;
-            color: #d1d5db;
-            margin-bottom: 16px;
-        }
-
-        .share-grid { /* CHANGED */
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .share-btn-icon { /* CHANGED */
-            border-radius: 12px;
-            padding: 10px 6px;
-            border: 1px solid rgba(148,163,184,0.6);
-            background: rgba(15,23,42,0.8);
-            color: #e5e7eb;
-            font-size: 12px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s;
-        }
-
-        .share-btn-icon i { /* CHANGED */
-            font-size: 20px;
-        }
-
-        .share-btn-icon:hover { /* CHANGED */
-            border-color: var(--gold);
-            color: var(--gold);
-            transform: translateY(-1px);
-        }
-
-        .share-actions-row { /* CHANGED */
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 4px;
-        }
-
-        .share-close-link { /* CHANGED */
-            background: none;
-            border: none;
-            color: #9ca3af;
-            font-size: 12px;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-
-        .share-confirm-btn { /* CHANGED */
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--gold);
-            background: linear-gradient(135deg, var(--purple), #1a0b2e);
-            color: var(--gold);
-            font-family: 'Cinzel', serif;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        @media (min-width: 480px) { /* CHANGED */
-            .share-actions-row {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-            .share-confirm-btn {
-                width: auto;
-                min-width: 220px;
-            }
-        }
-
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 20mm;
-            }
-
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-
-            body::before,
-            #fogCanvas,
-            .tab-menu,
-            header,
-            #section-input,
-            #tab-dream,
-            #tab-tarot,
-            #modal-paywall,
-            #modal-share, /* CHANGED */
-            .action-grid button#btn_copy,
-            .action-grid button#btn_pdf,
-            #btn-new-container {
-                display: none !important;
-            }
-
-            .container {
-                background: #ffffff !important;
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-            }
-
-            #section-result { display: block !important; }
-
-            #resultText {
-                background: #ffffff !important;
-                color: #000000 !important;
-                border-radius: 0 !important;
-                padding: 0 !important;
-            }
-
-            #resultImage {
-                max-height: 10cm;
-                object-fit: contain;
-                border: none !important;
-            }
-
-            #qr-canvas {
-                display: block !important;
-                margin: 10px auto !important;
-                width: 100px !important;
-                height: 100px !important;
-            }
-
-            .selected-cards-summary,
-            .selected-cards-summary li {
-                color: #000000 !important;
-            }
-        }
-    
-        .account-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .account-bar button{background:rgba(255,255,255,.08);color:var(--text);border:1px solid #555;border-radius:8px;padding:6px 12px;cursor:pointer}
-        .panel{background:var(--glass-bg);border:1px solid #444;border-radius:14px;padding:18px;margin-top:22px}
-        .panel h3{color:var(--gold);font-family:'Cinzel',serif;margin-bottom:10px}
-        .daily-flex{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-        .daily-flex img{width:110px;border-radius:10px}
-        .diary-entry{border-bottom:1px solid #3a3a4a;padding:10px 0;cursor:pointer}
-        .diary-entry small{color:#999}
-        footer{text-align:center;margin-top:28px;color:#888;font-size:13px}
-        footer a{color:#c9a86a;margin:0 8px}
-        .auth-input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#14101f;color:#eee}
     </style>
 </head>
 <body>
@@ -588,17 +192,17 @@
 <div class="container">
 
     <header>
-        <h1>SOMNI<span>VIZYO</span></h1>
+        <div class="masthead-meta"><span>Éjszakai napló · Álom és Tarot</span><span class="moon" aria-hidden="true">○ ◐ ● ◑ ○</span><span>Est. MMXXVI</span></div>
+        <h1>Somni<span>vizyo</span></h1>
         <div class="controls">
             <select id="langSelector" onchange="changeLanguage(this.value)"></select>
             <div class="account-bar" id="accountBar">
-                <span id="accountLabel" style="font-size:13px;color:#bbb;"></span>
+                <span id="accountLabel"></span>
                 <button id="btnAuth" onclick="openAuth()">Belépés / Regisztráció</button>
                 <button id="btnLogout" class="hidden" onclick="doLogout()">Kilépés</button>
             </div>
             <div class="credits">
-                <i class="fa-solid fa-gem" style="color:#a855f7;"></i>
-                <span id="creditDisplay">...</span>
+                Kredit<span id="creditDisplay">...</span>
             </div>
         </div>
     </header>
@@ -614,19 +218,17 @@
             <label id="lbl_dream">AZ ÁLOM LEÍRÁSA</label>
             <textarea id="dreamInput" rows="5" placeholder="..."></textarea>
             <button class="btn btn-primary" onclick="startAnalysis('dream')" id="btn-dream-start">
-                <span id="btn_analyze">LÁTOMÁS MEGIDÉZÉSE (1 KREDIT)</span> <i class="fa-solid fa-arrow-right"></i>
+                <span id="btn_analyze">LÁTOMÁS MEGIDÉZÉSE (1 KREDIT)</span> →
             </button>
-            <p style="text-align:center; font-size:12px; color:#666; margin-top:10px;">* 1 Kredit / Elemzés</p>
+            <p class="credit-note">1 kredit / elemzés</p>
         </div>
-        <div id="section-loading-dream" class="hidden" style="text-align:center; padding:40px;">
+        <div id="section-loading-dream" class="hidden">
             <div class="scan-wrapper">
-                <h3 style="color:var(--gold); margin-bottom: 10px;">ELEMENTS DECODING...</h3>
+                <h3>Az álom képeinek rendezése…</h3>
                 <div class="scan-line-container"><div class="scan-line"></div></div>
                 <div class="process-log-container">
-                    <i class="fas fa-cog log-icon"></i>
                     <span id="loadingTextDream" class="blinking-cursor">...</span>
                 </div>
-                <img src="giphy.gif" alt="Loading animation" style="margin-top:20px; max-width:160px; border-radius:8px; display:block; margin-left:auto; margin-right:auto;">
             </div>
         </div>
     </div>
@@ -647,25 +249,23 @@
             </div>
         </div>
 
-        <p style="text-align:center; color:var(--gold); margin:20px 0; font-family:'Cinzel',serif; font-size:1.1rem;" id="spreadInfo">
+        <p id="spreadInfo">
             Válassz ki 3 lapot az elemzéshez (5 kredit).
         </p>
 
         <div id="card-selection"></div>
 
-        <button class="btn btn-primary" onclick="startAnalysis('tarot')" id="btn-tarot-start" disabled style="margin-top: 30px;">
-            <span id="btn_tarot_analyze">TAROT ÉRTELMEZÉSE (5 KREDIT)</span> <i class="fas fa-hand-sparkles"></i>
+        <button class="btn btn-primary" onclick="startAnalysis('tarot')" id="btn-tarot-start" disabled >
+            <span id="btn_tarot_analyze">TAROT ÉRTELMEZÉSE (5 KREDIT)</span> →
         </button>
 
-        <div id="section-loading-tarot" class="hidden" style="text-align:center; padding:40px;">
+        <div id="section-loading-tarot" class="hidden">
             <div class="scan-wrapper">
-                <h3 style="color:var(--gold); margin-bottom: 10px;">ASTROLOGICAL ALIGNMENT...</h3>
+                <h3>A lapok egymáshoz mérése…</h3>
                 <div class="scan-line-container"><div class="scan-line"></div></div>
                 <div class="process-log-container">
-                    <i class="fas fa-cog log-icon"></i>
                     <span id="loadingTextTarot" class="blinking-cursor">...</span>
                 </div>
-                <img src="giphy.gif" alt="Loading animation" style="margin-top:20px; max-width:160px; border-radius:8px; display:block; margin-left:auto; margin-right:auto;">
             </div>
         </div>
     </div>
@@ -680,44 +280,42 @@
 
         <img id="resultImage" src="" alt="Vizualizáció" onload="this.style.opacity=1" />
 
-        <h3 style="color:#C5A059; font-family:'Cinzel',serif; border-bottom:1px solid #444; padding-bottom:10px; margin-top:0;">
-            <i class="fa-solid fa-scroll"></i> <span id="lbl_interpretation">ÉRTELMEZÉS</span>
-        </h3>
+        <h3 class="result-heading"><span id="lbl_interpretation">Értelmezés</span></h3>
         <div id="resultText"></div>
 
         <div class="action-grid">
             <button class="btn btn-outline" onclick="copyToClipboard()" id="btn_copy">
-                <i class="fa-regular fa-copy"></i> MÁSOLÁS
+                MÁSOLÁS
             </button>
             <button class="btn btn-outline" onclick="shareResultImage()" id="btn_share_img">
-                <i class="fa-solid fa-image"></i> KÉP MEGOSZTÁSA
+                KÉP MEGOSZTÁSA
             </button>
             <button class="btn btn-outline" onclick="printResult()" id="btn_pdf">
-                <i class="fa-solid fa-print"></i> PDF MENTÉS
+                PDF MENTÉS
             </button>
         </div>
 
         <div id="btn-new-container">
             <button class="btn btn-outline" onclick="resetUI()">
-                <i class="fa-solid fa-rotate-right"></i> <span id="btn_new">ÚJ ÁLOM</span>
+                <span id="btn_new">ÚJ ÁLOM</span>
             </button>
         </div>
     </div>
 
 <div class="panel" id="dailyPanel">
-        <h3>🌙 Napi Tarot-lap (ingyen)</h3>
+        <h3 data-num="03">Napi lap</h3>
         <div class="daily-flex">
             <img id="dailyCardImg" src="cards/card_back.png" alt="Napi Tarot-lap">
-            <div style="flex:1;min-width:220px">
+            <div style="flex:1;min-width:240px">
                 <p id="dailyCardText">Húzd fel a mai lapodat – naponta egyszer, kredit nélkül.</p>
-                <button class="btn btn-outline" id="btnDaily" onclick="revealDailyCard()" style="margin-top:10px">Mai lap felfedése</button>
+                <button class="btn btn-outline" id="btnDaily" onclick="revealDailyCard()">Mai lap felfedése</button>
             </div>
         </div>
     </div>
 
     <div class="panel" id="diaryPanel">
-        <h3>📖 Álomnapló</h3>
-        <p style="color:#aaa;font-size:13px" id="diaryHint">A fejtéseid automatikusan ide kerülnek.</p>
+        <h3 data-num="04">Álomnapló</h3>
+        <p id="diaryHint">A fejtéseid automatikusan ide kerülnek.</p>
         <div id="diaryList"></div>
     </div>
 
@@ -726,37 +324,36 @@
         <a href="alom/">Álomszimbólumok</a>·
         <a href="privacy.html">Adatvédelmi tájékoztató</a>·
         <a href="terms.html">ÁSZF</a>
-        <p style="margin-top:8px">SomniVizyo – szórakoztató célú AI álomfejtés és Tarot. Nem helyettesít szakembert.</p>
+        <p>SomniVizyo – szórakoztató célú AI álomfejtés és Tarot. Nem helyettesít szakembert.</p>
     </footer>
 </div>
 
 <!-- AUTH MODAL -->
 <div id="modal-auth" class="hidden modal-overlay">
     <div class="modal-card">
-        <h2 style="color:#fff;margin:0 0 10px 0">Fiók</h2>
-        <p style="color:#ccc;font-size:14px">Fiókkal a kreditek és az álomnapló a szerveren maradnak, eszközváltáskor sem vesznek el.</p>
+        <h2>Fiók</h2>
+        <p>Fiókkal a kreditek és az álomnapló a szerveren maradnak, eszközváltáskor sem vesznek el.</p>
         <input class="auth-input" id="authEmail" type="email" placeholder="E-mail cím" autocomplete="email">
         <input class="auth-input" id="authPassword" type="password" placeholder="Jelszó (min. 8 karakter)" autocomplete="current-password">
-        <p id="authError" style="color:#f88;font-size:13px;min-height:18px"></p>
-        <button class="btn btn-primary" onclick="doLogin()" style="margin-bottom:10px">Belépés</button>
-        <button class="btn btn-outline" onclick="doRegister()" style="margin-bottom:10px">Regisztráció (+15 induló kredit)</button>
-        <button onclick="closeAuth()" style="background:none;border:none;color:#666;cursor:pointer;text-decoration:underline">Bezárás</button>
+        <p id="authError"></p>
+        <button class="btn btn-primary" onclick="doLogin()">Belépés</button>
+        <button class="btn btn-outline" onclick="doRegister()">Regisztráció (+15 induló kredit)</button>
+        <button class="modal-close" onclick="closeAuth()">Bezárás</button>
     </div>
 </div>
 
 <!-- PAYWALL MODAL -->
 <div id="modal-paywall" class="hidden modal-overlay">
     <div class="modal-card">
-        <i class="fa-solid fa-lock" style="font-size:40px; color:#d00; margin-bottom:20px;"></i>
-        <h2 id="pw_title" style="color:#fff; margin:0 0 10px 0;">A Kapu Bezárult</h2>
-        <p id="pw_desc" style="color:#ccc;">Elfogyott a kredit.</p>
-        <a id="stripeLink" href="https://buy.stripe.com/4gM5kE5Ih5Xd2sJ6dLbEA00" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">5 KREDIT VÁSÁRLÁSA ($1)</a>
-        <a id="stripeLink25" href="https://buy.stripe.com/00w6oIfiRclB1oFgSpbEA01" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">25 KREDIT VÁSÁRLÁSA ($3)</a>
+        <h2 id="pw_title">A Kapu Bezárult</h2>
+        <p id="pw_desc">Elfogyott a kredit.</p>
+        <a id="stripeLink" href="https://buy.stripe.com/4gM5kE5Ih5Xd2sJ6dLbEA00" class="btn btn-primary">5 KREDIT VÁSÁRLÁSA ($1)</a>
+        <a id="stripeLink25" href="https://buy.stripe.com/00w6oIfiRclB1oFgSpbEA01" class="btn btn-primary">25 KREDIT VÁSÁRLÁSA ($3)</a>
         <!-- CHANGED: Megosztás gomb -->
-        <button id="btn_share" class="btn btn-primary" onclick="shareAppForCredits()" style="margin-bottom:10px;">
-            <i class="fa-solid fa-share-nodes"></i> APP MEGOSZTÁSA (+15 KREDIT)
+        <button id="btn_share" class="btn btn-primary" onclick="shareAppForCredits()">
+            APP MEGOSZTÁSA (+15 KREDIT)
         </button>
-        <button onclick="closeModal()" style="background:none; border:none; color:#666; cursor:pointer; text-decoration:underline;">Bezárás</button>
+        <button class="modal-close" onclick="closeModal()">Bezárás</button>
     </div>
 </div>
 
@@ -769,35 +366,27 @@
         </p>
         <div class="share-grid">
             <button class="share-btn-icon" onclick="shareTo('facebook')">
-                <i class="fa-brands fa-facebook-f"></i>
                 <span>Facebook</span>
             </button>
             <button class="share-btn-icon" onclick="shareTo('x')">
-                <i class="fa-brands fa-x-twitter"></i>
                 <span>X / Twitter</span>
             </button>
             <button class="share-btn-icon" onclick="shareTo('whatsapp')">
-                <i class="fa-brands fa-whatsapp"></i>
                 <span>WhatsApp</span>
             </button>
             <button class="share-btn-icon" onclick="shareTo('telegram')">
-                <i class="fa-brands fa-telegram"></i>
                 <span>Telegram</span>
             </button>
             <button class="share-btn-icon" onclick="shareTo('reddit')">
-                <i class="fa-brands fa-reddit-alien"></i>
                 <span>Reddit</span>
             </button>
             <button class="share-btn-icon" onclick="shareTo('email')">
-                <i class="fa-solid fa-envelope"></i>
                 <span>E-mail</span>
             </button>
             <button class="share-btn-icon" onclick="shareNative()">
-                <i class="fa-solid fa-share-from-square"></i>
                 <span id="share_native_label">Natív megosztás</span>
             </button>
             <button class="share-btn-icon" onclick="shareCopy()">
-                <i class="fa-regular fa-copy"></i>
                 <span id="share_copy_label">Szöveg másolása</span>
             </button>
         </div>
@@ -1325,13 +914,13 @@
 
         document.getElementById('pw_title').innerText = t.pw_title;
         document.getElementById('pw_desc').innerText = t.pw_desc;
-        document.getElementById('btn_copy').innerHTML = `<i class="fa-regular fa-copy"></i> ${t.btn_copy}`;
-        document.getElementById('btn_pdf').innerHTML = `<i class="fa-solid fa-print"></i> ${t.btn_pdf}`;
+        document.getElementById('btn_copy').innerHTML = `${t.btn_copy}`;
+        document.getElementById('btn_pdf').innerHTML = `${t.btn_pdf}`;
         document.getElementById('btn_new').innerText = t.btn_new;
 
         const shareBtn = document.getElementById('btn_share');
         if (shareBtn && t.share_button) {
-            shareBtn.innerHTML = `<i class="fa-solid fa-share-nodes"></i> ${t.share_button}`;
+            shareBtn.innerHTML = `${t.share_button}`;
         }
 
         const shareTitle = document.getElementById('share_modal_title');
@@ -1983,7 +1572,7 @@
             div.className = 'diary-entry';
             const date = (entry.created_at || '').slice(0,16).replace('T',' ');
             div.innerHTML = '<strong></strong> <small></small><div class="diary-body hidden" style="margin-top:8px"></div>';
-            div.querySelector('strong').innerText = (entry.type === 'tarot' ? '🔮 ' : '🌙 ') + (entry.title || 'Elemzés');
+            div.querySelector('strong').innerText = (entry.type === 'tarot' ? '' : '') + (entry.title || 'Elemzés');
             div.querySelector('small').innerText = date;
             div.querySelector('.diary-body').innerHTML = sanitizeHtml(entry.content);
             div.onclick = () => div.querySelector('.diary-body').classList.toggle('hidden');
@@ -2038,13 +1627,11 @@
         const canvas = document.createElement('canvas');
         canvas.width = 1080; canvas.height = 1350;
         const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0,0,0,1350);
-        grad.addColorStop(0,'#2d1b4e'); grad.addColorStop(1,'#07040f');
-        ctx.fillStyle = grad; ctx.fillRect(0,0,1080,1350);
-        ctx.fillStyle = '#C5A059'; ctx.textAlign = 'center';
-        ctx.font = 'bold 72px Cinzel, serif';
+        ctx.fillStyle = '#111110'; ctx.fillRect(0,0,1080,1350);
+        ctx.fillStyle = '#ece7db'; ctx.textAlign = 'center';
+        ctx.font = '300 72px Fraunces, Georgia, serif';
         ctx.fillText('SOMNIVIZYO', 540, 130);
-        ctx.font = '34px Quicksand, sans-serif'; ctx.fillStyle = '#e0e0e0';
+        ctx.font = 'italic 34px Fraunces, Georgia, serif'; ctx.fillStyle = '#a49d8d';
         const isTarot = lastResult && lastResult.type === 'tarot';
         ctx.fillText(isTarot ? 'Tarot elemzésem' : 'Álomfejtésem', 540, 200);
         // Kártyaképek vagy álomrészlet
@@ -2062,10 +1649,10 @@
                 x += w + 16;
             }
         }
-        ctx.fillStyle = '#e0e0e0'; ctx.font = '32px Quicksand, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#ece7db'; ctx.font = '300 32px Fraunces, Georgia, serif'; ctx.textAlign = 'left';
         const plain = (D.resultText.innerText || '').replace(/\s+/g,' ').slice(0, 520);
         wrapText(ctx, plain, 90, isTarot ? 660 : 300, 900, 44, 11);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#C5A059'; ctx.font = 'bold 36px Quicksand, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#c2a15c'; ctx.font = '600 30px Inter, sans-serif';
         ctx.fillText('somnivizyo.giraffeland.hu', 540, 1270);
         canvas.toBlob(async blob => {
             const file = new File([blob], 'somnivizyo-eredmeny.png', {type:'image/png'});
@@ -2091,6 +1678,7 @@
     }
 
     function initCanvas() {
+        return; // redesign: nincs köd-animáció, lásd docs/design.md
         const c = document.getElementById('fogCanvas');
         if(!c) return;
         const x = c.getContext('2d');
