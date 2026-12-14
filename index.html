@@ -20,7 +20,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- QR KÓD GENERÁTOR -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.0.0/qrcode.js"></script>
@@ -34,54 +34,59 @@
             --paper:#ece7db; --paper-dim:#a49d8d; --paper-faint:#6f6a5e;
             --line:#33322b; --line-soft:#26251f;
             --ochre:#c2a15c;
-            --serif:'Fraunces',Georgia,serif; --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+            --masthead:'IM Fell English','Cormorant Garamond','EB Garamond',Georgia,serif;
+            --display:'Cormorant Garamond','EB Garamond',Georgia,'Times New Roman',serif;
+            --serif:'EB Garamond',Georgia,'Times New Roman','Noto Naskh Arabic',serif;
+            --sans:'Inter',-apple-system,'Segoe UI','Noto Sans Arabic',sans-serif;
         }
         *{box-sizing:border-box;margin:0;padding:0}
-        html{scroll-behavior:smooth}
-        body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+        html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+        html,body{overflow-x:clip}
+        img,canvas,svg,video{max-width:100%}
+        body{background:var(--ink);color:var(--paper);font-family:var(--serif);font-size:19px;line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased}
         #fogCanvas{display:none}
         ::selection{background:var(--ochre);color:var(--ink)}
         .hidden{display:none!important}
 
-        .container{max-width:920px;margin:0 auto;padding:56px 28px 72px}
+        .container{width:min(920px,100%);margin:0 auto;padding:clamp(30px,6vw,56px) clamp(18px,4.5vw,28px) 72px}
 
         /* Fejléc — újság-masthead */
         header{border-top:3px double var(--paper);border-bottom:1px solid var(--line);padding:26px 0 20px;margin-bottom:0}
-        .masthead-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:22px}
+        .masthead-meta{font-family:var(--sans);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:22px}
         .masthead-meta .moon{color:var(--ochre);letter-spacing:.35em}
-        h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,9vw,84px);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
-        h1 span{font-style:italic;font-weight:400;text-transform:none;color:var(--ochre)}
-        .controls{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line-soft)}
-        select{background:transparent;color:var(--paper);border:none;border-bottom:1px solid var(--line);padding:6px 2px;font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;max-width:200px;border-radius:0}
+        h1{font-family:var(--masthead);font-weight:400;font-size:clamp(42px,10.5vw,88px);line-height:1;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:break-word}
+        h1 span{font-style:italic;font-weight:400;letter-spacing:.01em;text-transform:none;color:var(--ochre)}
+        .controls{font-family:var(--sans);display:flex;gap:14px 28px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line-soft)}
+        select{background:transparent;color:var(--paper);border:none;border-bottom:1px solid var(--line);padding:10px 2px;min-height:44px;font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;max-width:min(200px,100%);border-radius:0}
         select option{background:var(--ink-2);color:var(--paper)}
         select:focus{outline:none;border-bottom-color:var(--ochre)}
         .credits{margin-left:auto;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim);white-space:nowrap}
-        .credits #creditDisplay{font-family:var(--serif);font-size:22px;color:var(--paper);letter-spacing:0;vertical-align:-3px;margin-left:6px}
+        .credits #creditDisplay{font-family:var(--display);font-weight:600;font-size:25px;color:var(--paper);letter-spacing:0;vertical-align:-3px;margin-left:6px}
         .account-bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-        .account-bar button{background:none;border:none;border-bottom:1px solid var(--line);color:var(--paper-dim);font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:6px 0;cursor:pointer}
+        .account-bar button{background:none;border:none;border-bottom:1px solid var(--line);color:var(--paper-dim);font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:10px 2px;min-height:44px;cursor:pointer}
         .account-bar button:hover{color:var(--paper);border-bottom-color:var(--ochre)}
         #accountLabel{font-size:13px;color:var(--paper-dim)}
 
         /* Fülek — számozott tartalomjegyzék */
-        .tab-menu{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:0;counter-reset:tab}
-        .tab-button{counter-increment:tab;background:none;border:none;border-right:1px solid var(--line-soft);color:var(--paper-faint);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;padding:18px 26px 16px 0;margin-right:26px;cursor:pointer;transition:color .25s}
-        .tab-button::before{content:"0" counter(tab) "  ";font-family:var(--serif);font-style:italic;font-size:14px;letter-spacing:0;color:var(--paper-faint)}
+        .tab-menu{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--line);margin-bottom:0;counter-reset:tab}
+        .tab-button{counter-increment:tab;flex:0 0 auto;white-space:nowrap;min-height:54px;background:none;border:none;border-right:1px solid var(--line-soft);color:var(--paper-faint);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;padding:18px 26px 16px 0;margin-right:26px;cursor:pointer;transition:color .25s}
+        .tab-button::before{content:"0" counter(tab) "  ";font-family:var(--display);font-style:italic;font-weight:500;font-size:17px;letter-spacing:0;color:var(--paper-faint)}
         .tab-button:hover{color:var(--paper)}
         .tab-button.active{color:var(--paper);box-shadow:inset 0 -2px 0 var(--ochre)}
         .tab-button.active::before{color:var(--ochre)}
         .tab-content{padding:44px 0 8px;animation:fade .5s ease both}
         @keyframes fade{from{opacity:0}to{opacity:1}}
 
-        label{display:block;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:14px}
-        textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:6px 0 18px;font-family:var(--serif);font-size:21px;font-weight:300;line-height:1.55;resize:vertical;min-height:120px;border-radius:0}
+        label{display:block;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:14px}
+        textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:8px 0 18px;font-family:var(--serif);font-size:22px;font-weight:400;line-height:1.6;resize:vertical;min-height:132px;border-radius:0}
         textarea::placeholder{color:var(--paper-faint);font-style:italic}
         textarea:focus{outline:none;border-bottom-color:var(--ochre)}
-        .input-group select{width:100%;max-width:none;font-size:15px;text-transform:none;letter-spacing:.02em;padding:10px 0}
-        #spreadInfo{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--paper-dim);margin:34px 0 20px}
-        .credit-note{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);margin-top:14px}
+        .input-group select{width:100%;max-width:none;font-size:16px;min-height:48px;text-transform:none;letter-spacing:.02em;padding:10px 0}
+        #spreadInfo{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.55;color:var(--paper-dim);margin:34px 0 20px}
+        .credit-note{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);margin-top:14px}
 
         /* Gombok — tömör, éles, invertáló */
-        .btn{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:17px 22px;margin-top:30px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);border-radius:0;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .25s,color .25s}
+        .btn{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;min-height:54px;padding:16px 20px;text-align:center;overflow-wrap:break-word;margin-top:30px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);border-radius:0;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .25s,color .25s}
         .btn:hover{background:var(--ink);color:var(--paper)}
         .btn-outline{background:transparent;color:var(--paper);border-color:var(--line)}
         .btn-outline:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
@@ -94,16 +99,16 @@
 
         /* Betöltés — csendes jegyzőkönyv-sor */
         .scan-wrapper{text-align:left;padding:30px 0}
-        .scan-wrapper h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;color:var(--paper);margin-bottom:18px}
+        .scan-wrapper h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(21px,4.5vw,25px);line-height:1.4;color:var(--paper);margin-bottom:18px}
         .scan-wrapper img{display:none}
         .scan-line-container{width:100%;height:1px;background:var(--line-soft);position:relative;overflow:hidden;margin-bottom:16px}
         .scan-line{width:22%;height:100%;background:var(--ochre);position:absolute;animation:scan 2.4s infinite ease-in-out}
         @keyframes scan{0%{left:-22%}100%{left:100%}}
-        .process-log-container{font-size:13px;letter-spacing:.06em;color:var(--paper-dim)}
+        .process-log-container{font-family:var(--sans);font-size:13px;letter-spacing:.06em;color:var(--paper-dim)}
 
         /* Tarot-kártyák — nyomtatott táblák */
-        #card-selection{display:flex;flex-wrap:wrap;gap:14px;padding:26px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
-        .card-slot{width:74px;height:126px;perspective:1000px;cursor:pointer;padding:5px;background:var(--ink-2);border:1px solid var(--line-soft);transition:border-color .25s,transform .35s}
+        #card-selection{display:flex;flex-wrap:wrap;gap:clamp(9px,2vw,14px);padding:26px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+        .card-slot{width:clamp(57px,16.5vw,74px);aspect-ratio:74/126;perspective:1000px;cursor:pointer;padding:5px;background:var(--ink-2);border:1px solid var(--line-soft);transition:border-color .25s,transform .35s}
         .card-slot:hover{border-color:var(--paper-faint);transform:translateY(-3px)}
         .card-slot.selected{border-color:var(--ochre);outline:1px solid var(--ochre);outline-offset:3px}
         .card-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
@@ -116,12 +121,12 @@
         /* Eredmény — szerkesztőségi cikk */
         #section-result{padding:44px 0 8px;animation:fade .6s ease both}
         .print-header{border-bottom:3px double var(--paper);padding-bottom:16px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-        .print-header h1{font-size:30px}
-        #report-type{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim)}
+        .print-header h1{font-size:clamp(26px,6vw,34px)}
+        #report-type{font-family:var(--sans);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-dim)}
         #qr-canvas{display:none}
         #resultImage{width:100%;display:block;border:1px solid var(--line);padding:8px;background:var(--ink-2);margin-bottom:36px;min-height:200px;object-fit:cover}
-        .result-heading{font-family:var(--serif);font-weight:400;font-size:30px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
-        #resultText{font-family:var(--serif);font-weight:300;font-size:19px;line-height:1.75;color:var(--paper);max-width:68ch}
+        .result-heading{font-family:var(--display);font-weight:500;font-size:clamp(29px,5.5vw,37px);line-height:1.15;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+        #resultText{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.75;overflow-wrap:break-word;color:var(--paper);max-width:68ch}
         #resultText p{margin-bottom:1.1em}
         .selected-cards-summary{font-family:var(--sans);font-size:14px;color:var(--paper-dim);border-bottom:1px solid var(--line-soft);padding-bottom:18px;margin-bottom:24px}
         .selected-cards-summary ul{list-style:none}
@@ -129,40 +134,40 @@
 
         /* Panelek — számozott szekciók, ledger */
         .panel{border-top:1px solid var(--line);padding:40px 0 8px;margin-top:56px}
-        .panel h3{font-family:var(--serif);font-weight:400;font-size:28px;margin-bottom:20px}
-        .panel h3::before{content:attr(data-num) " — ";font-style:italic;color:var(--ochre);font-size:20px}
-        .daily-flex{display:flex;gap:34px;align-items:flex-start;flex-wrap:wrap}
-        .daily-flex img{width:132px;padding:6px;background:var(--ink-2);border:1px solid var(--line);filter:saturate(.6)}
-        #dailyCardText{font-family:var(--serif);font-size:19px;font-weight:300;line-height:1.65;max-width:52ch}
+        .panel h3{font-family:var(--display);font-weight:500;font-size:clamp(27px,5vw,33px);line-height:1.15;margin-bottom:20px}
+        .panel h3::before{content:attr(data-num) " — ";font-style:italic;color:var(--ochre);font-size:.72em}
+        .daily-flex{display:flex;gap:clamp(20px,5vw,34px);align-items:flex-start;flex-wrap:wrap}
+        .daily-flex img{width:clamp(104px,30vw,132px);height:auto;padding:6px;background:var(--ink-2);border:1px solid var(--line);filter:saturate(.6)}
+        #dailyCardText{font-family:var(--serif);font-size:20px;font-weight:400;line-height:1.7;overflow-wrap:break-word;max-width:52ch}
         .daily-flex .btn{width:auto;margin-top:22px}
-        #diaryHint{color:var(--paper-faint);font-size:13px;margin-bottom:10px}
-        .diary-entry{display:flex;justify-content:space-between;gap:20px;align-items:baseline;border-bottom:1px solid var(--line-soft);padding:15px 0;cursor:pointer;transition:color .2s}
+        #diaryHint{color:var(--paper-faint);font-style:italic;font-size:17px;margin-bottom:10px}
+        .diary-entry{display:flex;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;font-size:19px;overflow-wrap:anywhere;align-items:baseline;border-bottom:1px solid var(--line-soft);padding:15px 0;cursor:pointer;transition:color .2s}
         .diary-entry:hover{color:var(--ochre)}
-        .diary-entry small{color:var(--paper-faint);font-size:12px;letter-spacing:.1em;white-space:nowrap}
+        .diary-entry small{font-family:var(--sans);color:var(--paper-faint);font-size:12px;letter-spacing:.1em;white-space:nowrap}
 
-        footer{border-top:3px double var(--paper);margin-top:72px;padding-top:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);line-height:2.1}
-        footer a{color:var(--paper-dim);text-decoration:none;margin-right:26px}
+        footer{font-family:var(--sans);border-top:3px double var(--paper);margin-top:72px;overflow-wrap:break-word;padding-top:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);line-height:2.1}
+        footer a{display:inline-block;padding:7px 0;color:var(--paper-dim);text-decoration:none;margin-right:22px}
         footer a:hover{color:var(--ochre)}
         footer p{text-transform:none;letter-spacing:.02em;font-size:13px}
 
         /* Modalok — papírlap tintán */
-        .modal-overlay,.share-modal-overlay{position:fixed;inset:0;background:rgba(8,8,7,.88);display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
-        .modal-card,.share-modal-card{background:var(--ink-2);border:1px solid var(--line);border-top:3px double var(--paper);padding:38px 36px;max-width:430px;width:100%;text-align:left;animation:fade .35s ease both}
-        .modal-card h2,.share-modal-title{font-family:var(--serif);font-weight:400;font-size:30px;margin-bottom:14px}
-        .modal-card p,.share-modal-desc{color:var(--paper-dim);font-size:15px;line-height:1.65}
-        .auth-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:12px 0;margin:10px 0;font-family:var(--sans);font-size:16px;border-radius:0}
+        .modal-overlay,.share-modal-overlay{position:fixed;inset:0;background:rgba(8,8,7,.88);display:flex;justify-content:center;align-items:center;z-index:9999;padding:clamp(12px,4vw,20px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+        .modal-card,.share-modal-card{background:var(--ink-2);border:1px solid var(--line);border-top:3px double var(--paper);padding:clamp(26px,6vw,38px) clamp(20px,6vw,36px);max-width:440px;width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;text-align:left;overflow-wrap:break-word;animation:fade .35s ease both}
+        .modal-card h2,.share-modal-title{font-family:var(--display);font-weight:500;font-size:clamp(27px,6.5vw,34px);line-height:1.15;margin-bottom:14px}
+        .modal-card p,.share-modal-desc{color:var(--paper-dim);font-size:18px;line-height:1.65}
+        .auth-input{width:100%;min-height:48px;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--paper);padding:12px 0;margin:10px 0;font-family:var(--sans);font-size:16px;border-radius:0}
         .auth-input:focus{outline:none;border-bottom-color:var(--ochre)}
         .modal-card .btn{margin-top:18px}
-        .modal-close{background:none;border:none;color:var(--paper-faint);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;margin-top:20px;padding:0}
+        .modal-close{background:none;border:none;color:var(--paper-faint);font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;margin-top:12px;padding:12px 4px;min-height:44px}
         .modal-close:hover{color:var(--paper)}
-        #authError{color:#c96f5a;font-size:13px;min-height:18px}
+        #authError{font-family:var(--sans);color:#c96f5a;font-size:13px;min-height:18px}
         .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:24px 0}
-        .share-btn-icon{background:transparent;border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:17px 10px;cursor:pointer;transition:background .2s,color .2s}
+        .share-btn-icon{background:transparent;border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:15px 8px;min-height:52px;overflow-wrap:break-word;cursor:pointer;transition:background .2s,color .2s}
         .share-btn-icon:hover{background:var(--paper);color:var(--ink)}
         .share-actions-row{display:flex;flex-direction:column;gap:14px}
-        .share-confirm-btn{width:100%;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+        .share-confirm-btn{width:100%;min-height:54px;padding:15px 14px;overflow-wrap:break-word;background:var(--paper);color:var(--ink);border:1px solid var(--paper);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
         .share-confirm-btn:hover{background:transparent;color:var(--paper)}
-        .share-close-link{background:none;border:none;color:var(--paper-faint);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-align:left;padding:0}
+        .share-close-link{background:none;border:none;color:var(--paper-faint);font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-align:left;padding:12px 4px;min-height:44px}
 
 
         /* Horror réteg — a periférián, mint egy régi házban éjfélkor.
@@ -231,12 +236,47 @@
             body::after{animation:none;opacity:.04}
         }
         @media (max-width:640px){
-            .container{padding:34px 20px 56px}
+            .container{padding-bottom:104px}
             .credits{margin-left:0}
             .action-grid{grid-template-columns:1fr}
             .action-grid .btn{border-right:none;border-bottom:1px solid var(--line-soft)}
             .daily-flex{gap:22px}
-            .modal-card,.share-modal-card{padding:30px 24px}
+            
+        }
+
+        /* Tipográfia + reszponzivitás (2026-12-14): régi könyv betűk,
+           fluid méretek, 320px-től felfelé nincs vízszintes görgetés. */
+        body[dir="rtl"]{--serif:'Noto Naskh Arabic','Traditional Arabic','EB Garamond',serif;
+            --display:'Noto Naskh Arabic','Traditional Arabic','EB Garamond',serif;
+            --sans:'Noto Sans Arabic','Inter',sans-serif}
+        body[dir="rtl"] *{letter-spacing:normal!important;text-transform:none!important}
+        @media (max-width:768px){
+            .tab-content,#section-result{padding-top:34px}
+            .panel{margin-top:44px;padding-top:32px}
+            .credits{margin-left:0}
+            .daily-flex .btn{width:100%}
+        }
+        @media (max-width:480px){
+            body{font-size:18.5px}
+            .masthead-meta{font-size:10px;letter-spacing:.16em;gap:8px 14px;margin-bottom:16px}
+            .controls{gap:6px 18px;margin-top:18px}
+            .account-bar{gap:4px 16px}
+            .tab-button{padding:16px 18px 14px 0;margin-right:18px;letter-spacing:.15em}
+            textarea{font-size:21px;min-height:118px}
+            #resultText{font-size:19.5px}
+            .action-grid{grid-template-columns:1fr}
+            .action-grid .btn{border-right:none;border-bottom:1px solid var(--line-soft)}
+            .share-grid{grid-template-columns:1fr}
+            .share-btn-icon{min-height:48px}
+            .container{padding-bottom:118px} /* gyertya ne takarja a láblécet */
+            .candle{right:8px;bottom:6px;transform:scale(.72)}
+            .ghost-1{opacity:.04}.ghost-2{opacity:.033}
+            footer{margin-top:52px}
+        }
+        @media (max-width:360px){
+            .masthead-meta .moon{display:none}
+            .tab-button{font-size:11px;letter-spacing:.12em}
+            .btn{letter-spacing:.14em;padding:15px 12px}
         }
         @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.shadow-sweep{display:none}body::after{animation:none}}
         @media print{
@@ -1708,9 +1748,9 @@
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#111110'; ctx.fillRect(0,0,1080,1350);
         ctx.fillStyle = '#ece7db'; ctx.textAlign = 'center';
-        ctx.font = '300 72px Fraunces, Georgia, serif';
+        ctx.font = '72px "IM Fell English", "Cormorant Garamond", Georgia, serif';
         ctx.fillText('SOMNIVIZYO', 540, 130);
-        ctx.font = 'italic 34px Fraunces, Georgia, serif'; ctx.fillStyle = '#a49d8d';
+        ctx.font = 'italic 500 36px "EB Garamond", Georgia, serif'; ctx.fillStyle = '#a49d8d';
         const isTarot = lastResult && lastResult.type === 'tarot';
         ctx.fillText(isTarot ? 'Tarot elemzésem' : 'Álomfejtésem', 540, 200);
         // Kártyaképek vagy álomrészlet
@@ -1728,7 +1768,7 @@
                 x += w + 16;
             }
         }
-        ctx.fillStyle = '#ece7db'; ctx.font = '300 32px Fraunces, Georgia, serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#ece7db'; ctx.font = '400 34px "EB Garamond", Georgia, serif'; ctx.textAlign = 'left';
         const plain = (D.resultText.innerText || '').replace(/\s+/g,' ').slice(0, 520);
         wrapText(ctx, plain, 90, isTarot ? 660 : 300, 900, 44, 11);
         ctx.textAlign = 'center'; ctx.fillStyle = '#c2a15c'; ctx.font = '600 30px Inter, sans-serif';
